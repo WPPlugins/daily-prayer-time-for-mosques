@@ -35,8 +35,8 @@ if (! empty($instance['title'])) {
     $timeTable->setTitle($instance['title']);
 }
 
-if (isset($instance['choice']) && $instance['choice'] === 'horizontal') {
-    echo wp_kses($timeTable->horizontalTime(), 'post');
+if ($instance['choice'] === 'horizontal') {
+    echo $timeTable->horizontalTime();
 } else {
-    echo wp_kses($timeTable->verticalTime(), 'post');
+    echo $timeTable->verticalTime();
 }
