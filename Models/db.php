@@ -41,7 +41,14 @@ class DatabaseConnection
     {
         error_log('iqamah time for today');
         $result = $this->getPrayerTimeForToday();
-        return array($result['fajr_jamah'], $result['sunrise'], $result['zuhr_jamah'], $result['asr_jamah'], $result['maghrib_jamah'], $result['isha_jamah']);
+        return array(
+        'fajr' => $result['fajr_jamah'],
+        'sunrise' => $result['sunrise'],
+        'zuhr' => $result['zuhr_jamah'],
+        'asr' => $result['asr_jamah'],
+        'maghrib' => $result['maghrib_jamah'],
+        'isha' => $result['isha_jamah']
+        );
     }
 
 
