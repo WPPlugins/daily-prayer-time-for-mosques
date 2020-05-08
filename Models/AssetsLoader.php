@@ -1,7 +1,7 @@
 <?php
     class AssetsLoader
     {
-        private $version = '2020.05.04';
+        private $version = '2020.05.08';
     
         public function __construct()
         {
