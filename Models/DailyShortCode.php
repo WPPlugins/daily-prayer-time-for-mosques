@@ -164,6 +164,9 @@ class DailyShortCode extends TimetablePrinter
         $nextFajr = $this->db->getFajrJamahForTomorrow();
         $row['displayHijriDate'] = $this->displayHijriDate;
         $row['nextFajr'] = $nextFajr;
+        if (isset($attr['display_dates'])) {
+            return $this->getNextIqamahTime($row, true);
+        }
         return $this->getNextIqamahTime($row);
     }
 
@@ -252,7 +255,8 @@ class DailyShortCode extends TimetablePrinter
 
     public function scIqamahUpdate($attr)
     {
-        $row['jamah_changes'] = $this->db->getJamahChanges(1);
+        $min = isset($attr['threshold']) ? (int) $attr['threshold'] : 1;
+        $row['jamah_changes'] = $this->db->getJamahChanges($min);
         if (empty($row['jamah_changes'])) { return; }
 
         $orientation =  isset($attr['orientation']) ? $attr['orientation'] : '';
