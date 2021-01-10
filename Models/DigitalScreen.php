@@ -442,4 +442,8 @@ class DigitalScreen extends DailyShortCode
 
         return date( "H:i:s", strtotime( $result['fajr_jamah'] . "-15 minutes" ) ); // fajr
     }
+
+    
+    
+
 }
