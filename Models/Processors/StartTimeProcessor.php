@@ -119,6 +119,7 @@ class StartTimeProcessor
     
     private function getLatLong($cityId)
     {
+        $cityId = sanitize_text_field( $cityId );
         $cityId = empty($cityId) ? 26 : $cityId; // DEFAULT LONDON
         
         global $wpdb;

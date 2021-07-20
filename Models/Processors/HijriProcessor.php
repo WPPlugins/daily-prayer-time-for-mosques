@@ -17,11 +17,11 @@ class HijriProcessor
 
     public function process()
     {
-        $hijri = $this->data['hijri-chbox'];
+        $hijri = sanitize_text_field($this->data['hijri-chbox']);
         delete_option('hijri-chbox');
         add_option('hijri-chbox', $hijri);
 
-        $hijriAdjust = $this->data['hijri-adjust'];
+        $hijriAdjust = sanitize_text_field($this->data['hijri-adjust']);
         delete_option('hijri-adjust');
         add_option('hijri-adjust', $hijriAdjust);
     }
