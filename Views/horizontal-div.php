@@ -18,7 +18,7 @@ if(isset($row['announcement']) && ! empty( $row['announcement'] )) {
     <div class="dpt-heading">
         <h3 class="date">
             <?php
-                echo $row['widgetTitle'].
+                echo esc_html($row['widgetTitle']) .
                 ' ' . date_i18n( get_option( 'date_format' ) );
                  if($row['displayHijriDate']) echo ' - '. $this->hijriDate->getDate(date("d"), date("m"), date("Y"), true)
             ?>

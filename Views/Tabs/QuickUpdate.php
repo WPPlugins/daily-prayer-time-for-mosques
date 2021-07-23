@@ -35,7 +35,7 @@ if ( empty($data)) {
             <div class='col-sm-2' style='padding-left:0px;'>Update Iqamah time for: </div>
             <div class='col-sm-1'>
                 <select name='quickMonth' class='form-control'>
-                     ". $options ." 
+                     ". esc_html($options) ." 
                 </select>               
             </div> 
             <div class='col-sm-2'>
@@ -53,11 +53,11 @@ if ( empty($data)) {
                 <tr>
                     <th>DATE</th>
                     <th>DAY</th>
-                    <th>". esc_attr($prayerNames['fajr']) ."</th>
-                    <th>". esc_attr($prayerNames['zuhr']) ."</th>
-                    <th>". esc_attr($prayerNames['asr']) ."</th>
-                    <th>". esc_attr($prayerNames['maghrib']) ."</th>
-                    <th>". esc_attr($prayerNames['isha']) ."</th>
+                    <th>". esc_html($prayerNames['fajr']) ."</th>
+                    <th>". esc_html($prayerNames['zuhr']) ."</th>
+                    <th>". esc_html($prayerNames['asr']) ."</th>
+                    <th>". esc_html($prayerNames['maghrib']) ."</th>
+                    <th>". esc_html($prayerNames['isha']) ."</th>
                 </tr>
             </thead>
     ";

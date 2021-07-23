@@ -124,10 +124,10 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2021.07.20 =
-* Every single input is sanitized
+= 2021.07.23 =
+* Security update 
 
 == Upgrade Notice ==
 
-= 2021.07.20 =
-* Every single input is sanitized
+= 2021.07.23 =
+* Security update
