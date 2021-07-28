@@ -1,10 +1,6 @@
 <?php
-if (empty($cities = get_transient('dpt_cities'))) {
-    $worldCities = new WorldCities();
-    $cities = $worldCities->getCities();
-    set_transient('dpt_cities', $cities,YEAR_IN_SECONDS );
-}
-    
+$worldCities = new WorldCities();
+$cities = $worldCities->getCities();
 $adapter = new DatabaseConnection();
 $rows = $adapter->getRows();
 $header = (array_keys($rows[1]));
@@ -28,19 +24,19 @@ try {
             <form enctype="multipart/form-data" name="csvUpload" method="post" action="">
                 <div class="upload-step">
                     <label>Select your nearest city:</label>
-                    <select class="selectpicker" data-live-search="true" name="city">
+                    <select class="form-select" data-live-search="true" name="city">
                         <option></option>
                         <?php
                         foreach ($cities as $city) {
                             $selected = $city['id'] == get_transient('nearest_city') ? "selected" : null;
-                            echo "<option value=" . $city['id'] . "  ". $selected.">" . $city["city"] . ", " . $city['country'] . "</option>";
+                            echo "<option value=" . esc_attr($city['id']) . "  ". $selected.">" . esc_html($city["country"]) . ", " . esc_html($city['city']) . "</option>";
                         }
                         ?>
                     </select>
                 </div>
                 <div class="upload-step">
                     <label>Select calculation method:</label>
-                    <select class="selectpicker" name="method" id="calculationMethod">
+                    <select class="form-select" name="method" id="calculationMethod">
                         <option value="0" <?php if (get_option('calc-method') == 0){echo "selected='selected'";}?>>Ithna Ashari</option>
                         <option value="1" <?php if (get_option('calc-method') == 1){echo "selected='selected'";}?>>University of Islamic Sciences, Karachi</option>
                         <option value="2" <?php if (get_option('calc-method') == 2){echo "selected='selected'";}?>>Islamic Society of North America (ISNA)</option>
@@ -52,38 +48,38 @@ try {
                     </select>
                 </div>
                 <div class="upload-step" id="customMethod" style="background: #f1f1f1; display: none;">
-                    <input type="number" value="<?= get_option('fajr-angle')?>" placeholder="Fajr angle" name="fajr-angle" style="margin: 20px 0px 0px 300px">
-                    <input type="number" value="<?= get_option('isha-angle')?>" placeholder="Isha angle" name="isha-angle">
+                    <input type="number" value="<?php echo  get_option('fajr-angle')?>" placeholder="Fajr angle" name="fajr-angle" style="margin: 20px 0px 0px 300px">
+                    <input type="number" value="<?php echo  get_option('isha-angle')?>" placeholder="Isha angle" name="isha-angle">
                 </div>
                 <div class="upload-step">
                     <label>Select Asr juristic method:</label>
-                    <select class="selectpicker" name="asr-method">
+                    <select class="form-select" name="asr-method">
                         <option value="0">Standard</option>
                         <option value="1" <?php if (get_option('asr-method') == 1){echo "selected='selected'";}?>>Hanafi</option>
                     </select>
                 </div>
                 <div class="upload-step">
                     <label>Adjusting Methods for Higher Latitudes:</label>
-                    <select class="selectpicker" name="higher-lat">
+                    <select class="form-select" name="higher-lat">
                         <option value="3" <?php if (get_option('higher-lat') == 3){echo "selected='selected'";}?>>Angle Based</option>
                         <option value="2" <?php if (get_option('higher-lat') == 2){echo "selected='selected'";}?>>One Seventh of the Night</option>
                         <option value="1" <?php if (get_option('higher-lat') == 1){echo "selected='selected'";}?>>Middle of the Night</option>
                     </select>
                 </div>
                 <div class="upload-step">
-                    <label>Fajr Iqamah delay:</label><input type="number" name="fajr-delay" min="1" max="120" value="<?=get_option('fajr-delay')?>"> mins
+                    <label>Fajr Iqamah delay:</label><input type="number" name="fajr-delay" min="1" max="120" value="<?php echo get_option('fajr-delay')?>"> mins
                 </div>
                 <div class="upload-step">
-                    <label>Dhuhr Iqamah delay:</label><input type="number" name="zuhr-delay" min="1" max="120" value="<?=get_option('zuhr-delay')?>"> mins
+                    <label>Dhuhr Iqamah delay:</label><input type="number" name="zuhr-delay" min="1" max="120" value="<?php echo get_option('zuhr-delay')?>"> mins
                 </div>
                 <div class="upload-step">
-                    <label>Asr Iqamah delay:</label><input type="number" name="asr-delay" min="1" max="120" value="<?=get_option('asr-delay')?>"> mins
+                    <label>Asr Iqamah delay:</label><input type="number" name="asr-delay" min="1" max="120" value="<?php echo get_option('asr-delay')?>"> mins
                 </div>
                 <div class="upload-step">
-                    <label>Maghrib Iqamah delay:</label><input type="number" name="maghrib-delay" min="1" max="120" value="<?=get_option('maghrib-delay')?>"> mins
+                    <label>Maghrib Iqamah delay:</label><input type="number" name="maghrib-delay" min="1" max="120" value="<?php echo get_option('maghrib-delay')?>"> mins
                 </div>
                 <div class="upload-step">
-                    <label>Isha Iqamah delay:</label><input type="number" name="isha-delay" min="1" max="120" value="<?=get_option('isha-delay')?>"> mins
+                    <label>Isha Iqamah delay:</label><input type="number" name="isha-delay" min="1" max="120" value="<?php echo get_option('isha-delay')?>"> mins
                 </div>
                 <div class="upload-step">
                     <input type='submit' name="set-start-time" id="set-start-time" class='button button-primary' value='Set Prayer Time'>
@@ -101,7 +97,7 @@ try {
             </div>
             <h3 class="pt-2"><code>INSTRUCTIONS</code></h3>
             <ol>
-                <li><a class="url" href="<?= $readFile ?>"> Download current timetable <i class="fa fa-cloud-download" aria-hidden="true"></i></a> (<i>do not change the column heading</i>)</li>
+                <li><a class="url" href="<?php echo  $readFile ?>"> Download current timetable <i class="fa fa-cloud-download" aria-hidden="true"></i></a> (<i>do not change the column heading</i>)</li>
                 <li><a class="url" target="_blank" href="https://www.salahtimes.com/search"> Get prayer start time for your city <i class="fa fa-external-link" aria-hidden="true"></i></a></li>
                 <li>Valid date formats are:
                     <ul class='green' style="padding-left: 20px;">
