@@ -58,9 +58,9 @@ class MonthlyTimeTable
     private function getMonthlyCalendar($month)
     {
         $db = new DatabaseConnection();
-        if ( $month == 13 ) { // ramadan
+        if ( $month == 13 ) {
             return $db->getPrayerTimeForRamadan();
         }
-        return $db->getPrayerTimeForMonth($month, date('Y'));
+        return $db->getPrayerTimeForMonth($month);
     }
 }

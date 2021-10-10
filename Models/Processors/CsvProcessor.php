@@ -56,10 +56,8 @@ if ( ! class_exists('DPTCsvProcessor')) {
                     $this->goBack();
                     exit;
                 }
-
-                $inserted = [];
-                $updated = [];
     
+                $total = 0;
                 while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
                     if (! $validator->isValidData($data)) {
                         $this->goBack();
@@ -67,58 +65,18 @@ if ( ! class_exists('DPTCsvProcessor')) {
                     } else {
                         $row++;
                         $data = $validator->getValidData();
-                        $result = $db->insertRow($data);
-                        $date = $result['date'];
-                        
-                        if ($result['result'] == 1) {
-                            $inserted[] = $date;
-                        } elseif ($result['result'] == 2) {
-                            $updated[] = $date;
+                        $count = $db->insertRow($data);
+                        if ($count == 1) {
+                            $total += $count;
+                        } elseif ($count == 2) {
+                            $total += 1;
                         }
                     }
                 }
             }
-            $this->displayResults($row, $inserted, $updated);
-            fclose($handle);
-        }
-
-        private function displayResults($totalProcessed, $inserted, $updated)
-        {
-            $insertedCount = count($inserted);
-            $updatedCount = count($updated);
-            
-            echo "<div class='donation-link dptCenter'>" . esc_html($totalProcessed) . " Rows processed</div>";
-            echo "<div class='dptCenter' style='margin-bottom: 15px;'>📥 " . $insertedCount . " Inserted &nbsp;|&nbsp; 🔄 " . $updatedCount . " Updated</div>";
-            
-            echo '<div class="dpt-csv-results" style="max-width: 600px; margin: 20px auto;">';
-            
-            if ($insertedCount > 0) {
-                echo '<details style="margin-bottom: 10px;">';
-                echo '<summary style="cursor: pointer; padding: 10px; background: #d4edda; border: 1px solid #c3e6cb; border-radius: 4px; font-weight: bold;">';
-                echo '📥 INSERTED (' . $insertedCount . ' rows) - Click to view</summary>';
-                echo '<div style="padding: 10px; background: #f8f9fa; border: 1px solid #dee2e6; margin-top: 5px;">';
-                echo '<ul style="columns: 3; column-gap: 20px; list-style: none; margin: 0; padding: 0;">';
-                foreach ($inserted as $date) {
-                    echo '<li>• ' . esc_html($date) . '</li>';
-                }
-                echo '</ul></div></details>';
-            }
-            
-            if ($updatedCount > 0) {
-                echo '<details style="margin-bottom: 10px;">';
-                echo '<summary style="cursor: pointer; padding: 10px; background: #fff3cd; border: 1px solid #ffc107; border-radius: 4px; font-weight: bold;">';
-                echo '🔄 UPDATED (' . $updatedCount . ' rows) - Click to view</summary>';
-                echo '<div style="padding: 10px; background: #f8f9fa; border: 1px solid #dee2e6; margin-top: 5px;">';
-                echo '<ul style="columns: 3; column-gap: 20px; list-style: none; margin: 0; padding: 0;">';
-                foreach ($updated as $date) {
-                    echo '<li>• ' . esc_html($date) . '</li>';
-                }
-                echo '</ul></div></details>';
-            }
-            
-            echo '</div>';
-            
+            echo "<div class='donation-link dptCenter'>" . esc_html($row) . " Rows processed </br> " . esc_html($total) . " Rows affected </div>";
             $this->donationLink();
+            fclose($handle);
         }
     
         /**
@@ -151,14 +109,14 @@ if ( ! class_exists('DPTCsvProcessor')) {
         public function donationLink()
         {
             ?>
-            <div class="donation" xmlns="http://www.w3.org/1999/html"><h2 class="text-danger">Appeal to Send Sadaqa to my GRAVE</h2>
+            <div class="donation" xmlns="http://www.w3.org/1999/html"><h2>Donation Appeal</h2>
                 <div class="donation-text"><i><b>Surat Al-Baqarah [2:261]</b></i></br>“The likeness of those who spend for Allah’s sake is as the likeness of a grain of corn, it grows seven ears every single ear has a hundred grains, and Allah multiplies (increases the reward of) for whom He wills, and Allah is sufficient for His creatures’ needs, All-Knower).”</div>
                 <div class="donation-text">
                     <li>“Giving in charity doesn’t decrease you wealth in the slightest.” <b><i>[Narrated by Muslim 2588]</i></b></li>
                     <li>“Give (in charity) and do not give reluctantly lest Allaah should give you in a limited amount; and do not withhold your money lest Allaah should withhold it from you.”<b><i>[Saheeh al-Bukhaaree (2590, 2591) and Saheeh Muslim (2244).]</i></b></li>
                     <li>“charity extinguishes (removes) sins just as water extinguishes fire”<b><i>[Sunan At-Tirmidhi, 2616]</i></b></li>
                 </div>
-                <div class="donation-link dptCenter"><a href="https://donate.uwt.org/Account/Index.aspx" target="_blank">Send Sadaqa to my Grave</a> </div>
+                <div class="donation-link dptCenter"><a href="http://www.uwt.org//" target="_blank">Support The Ummah</a> </div>
             </div>
             <?php
         }
