@@ -11,8 +11,10 @@ DPT = {
         this.startTimer();
         this.dsRefreshNextPrayer();
         this.refreshBeforeIqamah();
+        this.continiousMarquee();
         this.digitialClock();
         this.displayCustomAngleFields();
+        this.dimMonitorOvernight();
     },
 
     displayCustomAngleFields: function() {
@@ -165,6 +167,22 @@ DPT = {
         }
     },
 
+    dimMonitorOvernight: function() {
+        // dim monitor between isha and fajr
+        var canDimOvernight = jQuery('#overnightDim').val()
+
+        if (canDimOvernight == '1') {
+            jQuery("body").append("<div id='overlay'></div>");
+            jQuery('#overlay').animate({
+                    opacity: 0.9,
+                }, (10000), function() {
+            });
+
+        } else {
+            setTimeout(function() { jQuery('#overlay').remove(); }, 1000 * 60 * parseInt(min) );
+        }
+    },
+
     checkSecond: function (sec) {
         if (sec < 10 && sec >= 0) {sec = "0" + sec}; // add zero in front of numbers < 10
         if (sec < 0) {sec = "59"};
@@ -202,11 +220,28 @@ DPT = {
         }
 
         DPT.executeFunctionOnTime('00', '00', '00', function() { window.location.reload(true); });
-        DPT.executeFunctionOnTime('02', '00', '00', function() { window.location.reload(true); });
+    },
+
+    continiousMarquee: function ()
+    {
+        var speed = jQuery('#scrollSpeed').val();
+        jQuery('.marquee').marquee({
+            //speed in milliseconds of the marquee
+            duration: parseInt(speed) * 1000,
+            //gap in pixels between the tickers
+            gap: 50,
+            //time in milliseconds before the marquee will start animating
+            delayBeforeStart: 0,
+            //'left' or 'right'
+            direction: 'left',
+            //true or false - should the marquee be duplicated to show an effect of continues flow
+            duplicated: true
+        });
     },
 
     digitialClock: function ()
     {
+
         var newDate = new Date();
 
         newDate.setDate(newDate.getDate());

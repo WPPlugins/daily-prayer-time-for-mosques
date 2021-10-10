@@ -59,7 +59,7 @@ class TimetablePrinter
         'day' => 'Day',
         'minute' => 'Minutes',
         'hours' => 'Hours',
-        'iqamah update' => 'IQAMAH UPDATE FOR TOMORROW',
+        'iqamah update' => 'IQAMAH CHANGES:',
         'next prayer' => 'Next ...'
     );
 
@@ -417,7 +417,8 @@ class TimetablePrinter
                 </h2> 
                 <span class="timeLeftCountDown timeLeft '.$this->getIqamahClass( $nextIqamah ).'"> 
                     '.  $timeLeftText .' 
-                </span><span class="minLeftText"> ' . $minLeftText .'</span>
+                </span>
+                <span class="minLeftText"> ' . $minLeftText .'</span>
         </div>';
         }
     }
@@ -494,8 +495,11 @@ class TimetablePrinter
 
         }
         $timeRelated = $this->getLocalTimes();
-        $print = "<div class='jamahChanges " . $digitalScreenClass . "'>
-            <span class='x-time-text'>" . stripslashes($timeRelated['iqamah update']) . "</span>";
+        $print = 
+        "<span class='jamahChanges " . $digitalScreenClass . "'>
+            <span class='x-time-text'>" 
+                . stripslashes($timeRelated['iqamah update']) . 
+            "</span>";
         $prayerNames = $this->getLocalPrayerNames();
 
         foreach($row['jamah_changes'] as $key=>$time) {
@@ -509,7 +513,7 @@ class TimetablePrinter
                 $print .= "<span " . $style . $timeClass ." >" . $prayerNames[$prayer[0]] . ": " .  $this->getTimeForIqamahUpdate($prayerNames[$prayer[0]], $time) . "</span>";
             }
         }
-        $print .= "</div>";
+        $print .= "</span>";
 
         return $print;
     }
@@ -572,5 +576,56 @@ class TimetablePrinter
     private function isSunset($dbRow, $forMonth=false)
     {
         return  !$forMonth && current_time('timestamp') > strtotime($dbRow['maghrib_begins']);
+    }
+
+    /**
+     * dim display overnight between Isha and Fajr start
+     */
+    protected function canDimOvernight($dbRow)
+    {
+        if (! isset($dbRow['tomorrow']['fajr_begins'])) {
+            return 0;
+        }
+
+        $userTime = user_current_time( 'H:i');
+        $now = new DateTime();
+        $now->setTimestamp(strtotime($userTime));
+
+        $isha = new DateTime();
+        $isha->setTimestamp(strtotime($dbRow['isha_jamah']));
+        $isha->modify('+15 mins');
+
+        $fajr = new DateTime();
+        $fajr->setTimestamp(strtotime($dbRow['tomorrow']['fajr_begins']));
+        $fajr->modify('+1 day');
+        
+        if( $now > $isha && $now < $fajr) {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    protected function getNextPrayerClass($lastPrayerTime, $nextPrayerTime, $isFajr=false)
+    {
+        $userTime = user_current_time( 'H:i');
+        $now = new DateTime();
+        $now->setTimestamp(strtotime($userTime));
+
+        $lastPrayer = new DateTime();
+        $lastPrayer->setTimestamp(strtotime($lastPrayerTime));
+
+        $nextPrayer = new DateTime();
+        $nextPrayer->setTimestamp(strtotime($nextPrayerTime));
+        
+        if ($now < $nextPrayer && $isFajr) {
+            return 'class="nextPrayer"';
+        }
+        
+        if( $now > $lastPrayer && $now < $nextPrayer) {    
+            return 'class="nextPrayer"';
+        }
+
+        return '';
     }
 }

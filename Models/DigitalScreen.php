@@ -11,11 +11,14 @@ class DigitalScreen extends DailyShortCode
     private $isPresentation;
 
     /** @var int */
-    private $screenTimeout;
+    private $screenTimeout = 1;
     
     /** @var string */
     private $scrollText;
-    
+
+    /** @var string */
+    private $scrollSpeed = 10;
+
     /** @var array */
     private $presentationSlides;
     
@@ -42,6 +45,8 @@ class DigitalScreen extends DailyShortCode
         }
     
         $this->scrollText = esc_html(get_option("ds-scroll-text"));
+        $this->scrollSpeed = esc_html(get_option("ds-scroll-speed"));
+        
         if ( isset($attr['scroll']) ) {
             $this->scrollText = $attr['scroll'];
         }
@@ -100,10 +105,9 @@ class DigitalScreen extends DailyShortCode
 
         $html = '
         <div class="container-fluid x-board">
+            <input type="hidden" value="' . $this->canDimOvernight($this->getRow()) . '" id="overnightDim">
             <input type="hidden" value="' . $this->screenTimeout . '" id="screenTimeout">
             <input type="hidden" value="' . htmlspecialchars(json_encode($this->getRefreshPoints())) . '" id="refreshPoint">
-            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getOtherAdhanTimes())) . '" id="otherAdhanTimes">
-            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getFajrAdhanTime())) . '" id="fajrAdhanTime">
             <div class="row top-row">
                 <div class="time ' . $timeClass . 'col-xs-12 text-center ' . $height . '">
                 <div class="clock align-middle">
@@ -164,7 +168,7 @@ class DigitalScreen extends DailyShortCode
                     </tr>
                     </thead>
                     <tbody>
-                        <tr>
+                        <tr ' . $this->getNextPrayerClass($this->row['isha_begins'], $this->row['fajr_jamah'], true) . '>
                             <td class="prayerName">
                                 <span>' . $this->getLocalPrayerNames()['fajr'] . '</span>
                             </td>
@@ -183,7 +187,7 @@ class DigitalScreen extends DailyShortCode
                         </tr>';
         } else {
             $html .= '
-            <tr>
+            <tr ' . $this->getNextPrayerClass($this->row['fajr_jamah'], $this->row['zuhr_jamah']) . '>
                 <td class="prayerName"><span>' . $this->getLocalPrayerNames()['zuhr'] . '</span></td>
                 <td class="l-red">' . do_shortcode("[zuhr_start]") . '</td>
                 <td>' . do_shortcode("[zuhr_prayer]") . '</td>
@@ -191,17 +195,18 @@ class DigitalScreen extends DailyShortCode
     ';
         }
 
-        $html .= '<tr>
+        $html .= 
+        '<tr ' . $this->getNextPrayerClass($this->row['zuhr_jamah'], $this->row['asr_jamah']) . '>
             <td class="prayerName"><span>' . $this->getLocalPrayerNames()['asr'] . '</span></td>
             <td class="l-red">' . do_shortcode("[asr_start]") . '</td>
             <td>' . do_shortcode("[asr_prayer]") . '</td>
         </tr>
-        <tr>
+        <tr ' . $this->getNextPrayerClass($this->row['asr_jamah'], $this->row['maghrib_jamah']) . '>
             <td class="prayerName"><span>' . $this->getLocalPrayerNames()['maghrib'] . '</span></td>
             <td class="l-red">' . do_shortcode("[maghrib_start]") . '</td>
             <td>' . do_shortcode("[maghrib_prayer]") . '</td>
         </tr>
-        <tr>
+        <tr ' . $this->getNextPrayerClass($this->row['maghrib_jamah'], $this->row['isha_jamah']) . '>
             <td class="prayerName"><span>' . $this->getLocalPrayerNames()['isha'] . '</span></td>
             <td class="l-red">' . do_shortcode("[isha_start]") . '</td>
             <td>' . do_shortcode("[isha_prayer]") . '</td>
@@ -265,7 +270,9 @@ class DigitalScreen extends DailyShortCode
                     <div class="col-sm-9 col-xs-12 height-100">
                         <div class="align-middle">
                             <h3 class="text-primary scrolling">
-                                <marquee id="dsIqamahUpdate" scrollamount="11">' . $this->getIqamahUpdate() . '</marquee>
+                            <div class="marquee">
+                            <span>' . $this->getIqamahUpdate() . '</span>
+                            </div>
                             </h3>
                         </div>
                     </div>
@@ -279,7 +286,9 @@ class DigitalScreen extends DailyShortCode
                     <div class="col-sm-12 col-xs-12 height-24">
                         <div class="align-middle">
                             <h3 class="text-primary scrolling-vertical">
-                                <marquee id="dsIqamahUpdate" scrollamount="11">' . $this->getIqamahUpdate() . '</marquee>
+                            <div class="marquee">
+                            ' . $this->getIqamahUpdate() . '
+                            </div>
                             </h3>
                         </div>
                     </div>
@@ -339,20 +348,29 @@ class DigitalScreen extends DailyShortCode
 
     private function getIqamahUpdate()
     {
+        $orientation = 'horizontal';
+        if ($this->isPortrait) {
+            $orientation = 'vertical';
+        }
+
         if ( $this->scrollText ) {
             return '
             <div class="dsScroll">
+                <input type="hidden" id="scrollSpeed" value="' . $this->scrollSpeed . '">
                 <a class="scroll" target="_new" href="'. $this->scrollUrl .' " >'. $this->scrollText . '</a>
-            </div>
-            ' .do_shortcode("[display_iqamah_update orientation='horizontal']") ;
+            </div>' . do_shortcode("[display_iqamah_update orientation='" . $orientation . "']");
         } else {
-            return do_shortcode("[display_iqamah_update orientation='horizontal']");
+            return do_shortcode("[display_iqamah_update orientation='" . $orientation . "']");
         }
     }
 
     private function getBlink()
     {
-        return '<a class="blink" target="_new" href="'. $this->blinkUrl .'">'. $this->blinkText .'</a>';
+        $orientation = '';
+        if ($this->isPortrait) {
+            $orientation = 'vertical';
+        }
+        return '<a class="blink-' .$orientation.'" target="_new" href="'. $this->blinkUrl .'">'. $this->blinkText .'</a>';
     }
 
     private function getFirstSlide()
@@ -432,32 +450,8 @@ class DigitalScreen extends DailyShortCode
         foreach($iqamahTimes as $iqamah) {
             $refreshPoints[] = date( "H:i:s", strtotime( $iqamah . "-16 minutes" ) );
         }
+        $refreshPoints[] = date( "H:i:s", strtotime( end($iqamahTimes) . "+20 minutes" ) ); // for dim screen overnight
 
         return $refreshPoints;
     }
-
-    private function getOtherAdhanTimes()
-    {
-        $result = $this->db->getPrayerTimeForToday();
-        $iqamahTimes =  array($result['zuhr_jamah'], $result['asr_jamah'], $result['maghrib_begins'], $result['isha_jamah']);
-
-        $adhanTimes = array();
-        $adhanTimes[] = date( "H:i:s", strtotime( $iqamahTimes[0] . "-15 minutes" ) ); // zuhr
-        $adhanTimes[] = date( "H:i:s", strtotime( $iqamahTimes[1] . "-15 minutes" ) ); // asr
-        $adhanTimes[] = date( "H:i:s", strtotime( $iqamahTimes[2] . "0 minutes" ) ); // maghrib
-        $adhanTimes[] = date( "H:i:s", strtotime( $iqamahTimes[3] . "-15 minutes" ) ); // isha
-
-        return $adhanTimes;
-    }
-
-    private function getFajrAdhanTime()
-    {
-        $result = $this->db->getPrayerTimeForToday();
-
-        return date( "H:i:s", strtotime( $result['fajr_jamah'] . "-15 minutes" ) ); // fajr
-    }
-
-    
-    
-
 }
