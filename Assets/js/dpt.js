@@ -7,7 +7,6 @@ DPT = {
         this.displaySliderOptions();
         this.changeInputBackground();
         this.printDiv();
-        this.bs3screenOptions();
         this.startTimer();
         this.dsRefreshNextPrayer();
         this.refreshBeforeIqamah();
@@ -15,6 +14,7 @@ DPT = {
         this.digitialClock();
         this.displayCustomAngleFields();
         this.dimMonitorOvernight();
+        this.dsRefreshQuranVerse();
     },
 
     displayCustomAngleFields: function() {
@@ -59,6 +59,9 @@ DPT = {
     },
 
     displaySliderOptions: function () {
+        jQuery('input.oneChbox').on('change', function() {
+            jQuery('input.oneChbox').not(this).prop('checked', false);
+        });
         var sliderChbox = jQuery("input#slider-chbox");
 
         sliderChbox.on('click', function() {
@@ -89,15 +92,6 @@ DPT = {
         }
     },
 
-    bs3screenOptions: function( ) {
-        jQuery("#contextual-help-link").click(function () {
-            jQuery("#contextual-help-wrap").css("cssText", "display: block !important;");
-        });
-        jQuery("#show-settings-link").click(function () {
-            jQuery("#screen-options-wrap").css("cssText", "display: block !important;");
-        });
-    },
-
     dsRefreshNextPrayer: function () {
         if (! jQuery('.x-board')[0]) {
             return;
@@ -114,6 +108,27 @@ DPT = {
                     DPT.startTimer();
                     isTimerOn = true;
                 }
+            },
+            error: function(responseObj, strError){
+                console.log(strError);
+            },
+            timeout: (1000 * 30) // 30 seconds
+        });
+    },
+
+
+    dsRefreshQuranVerse: function () {
+        if (! jQuery('.x-board')[0]) {
+            return;
+        }
+        jQuery.ajax({
+            url: timetable_params.ajaxurl,
+            data: {
+                'action':'get_ds_quran_verse',
+            },
+            success: function(response){
+                setTimeout(DPT.dsRefreshQuranVerse, (1000 * 30) );
+                jQuery('#quranVerse').html(response);
             },
             error: function(responseObj, strError){
                 console.log(strError);
@@ -175,7 +190,7 @@ DPT = {
             jQuery("body").append("<div id='overlay'></div>");
             jQuery('#overlay').animate({
                     opacity: 0.9,
-                }, (10000), function() {
+                }, (1000*60*2), function() {
             });
 
         } else {

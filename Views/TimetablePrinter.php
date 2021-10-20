@@ -600,10 +600,6 @@ class TimetablePrinter
      */
     protected function canDimOvernight($dbRow)
     {
-        if (! isset($dbRow['tomorrow']['fajr_begins']) ) {
-            return 0;
-        }
-
         $userTime = user_current_time( 'H:i');
         $now = new DateTime();
         $now->setTimestamp(strtotime($userTime));
@@ -613,10 +609,9 @@ class TimetablePrinter
         $isha->modify('+15 mins');
 
         $fajr = new DateTime();
-        $fajr->setTimestamp(strtotime($dbRow['tomorrow']['fajr_begins']));
-        $fajr->modify('+1 day');
+        $fajr->setTimestamp(strtotime($dbRow['fajr_begins']));
         
-        if( $now > $isha && $now < $fajr) {
+        if ($now < $fajr || $now > $isha) {
             return 1;
         }
 
