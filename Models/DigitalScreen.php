@@ -195,8 +195,8 @@ class DigitalScreen extends DailyShortCode
 
         if ( get_option('jumuah') && $this->todayIsFriday() && $this->isJumahDisplay($this->row)) {
             $html .= '<tr>
-                            <td class="prayerName"><span>' . stripslashes($this->getLocalHeaders()['jumuah']) . '</span></td>
-                            <td colspan="2" class="prayerName sunrise"><span>' . get_option('jumuah') . '</span></td>
+                            <td class="prayerName nextPrayer"><span>' . stripslashes($this->getLocalHeaders()['jumuah']) . '</span></td>
+                            <td colspan="2" class="prayerName sunrise nextPrayer"><span>' . get_option('jumuah') . '</span></td>
                         </tr>';
         } else {
             $html .= '
@@ -399,7 +399,7 @@ class DigitalScreen extends DailyShortCode
         if (get_option('ramadan-chbox')) {
             $h3 = '<div class="dsRamadan">
 
-                <div class="sehri">' . $this->getLocalHeaders()['fast_begins'] . ': ' . $this->formatDateForPrayer($this->row['fajr_begins'], true) . '</div>
+                <div class="sehri">' . $this->getLocalHeaders()['fast_begins'] . ': ' . $this->formatDateForPrayer($this->getFajrBegins(), true) . '</div>
                 <div class="iftar pull-right">' . $this->getLocalHeaders()['fast_ends']. ': ' . do_shortcode("[maghrib_start]") . '</div>
             </div>';
         } else {

@@ -167,12 +167,14 @@ class DatabaseConnection
     {
         global $wpdb;
 
-        $sql = "SELECT * FROM  $this->dbTable WHERE month(d_date) = $monthNumber AND YEAR(d_date) = YEAR(CURDATE()) ORDER BY d_date ASC";
-        $result = $wpdb->get_results($sql, ARRAY_A);
-        
+        $sql = "SELECT * FROM  $this->dbTable WHERE month(d_date) = %d AND YEAR(d_date) = YEAR(CURDATE()) ORDER BY d_date ASC";
+        $prepared = $wpdb->prepare( $sql, array( (int)$monthNumber ) );
+        $result = $wpdb->get_results($prepared, ARRAY_A);
+
         if ( empty($result) ) {
-            $sql = "SELECT * FROM  $this->dbTable WHERE month(d_date) = $monthNumber ORDER BY d_date ASC";
-            $result = $wpdb->get_results($sql, ARRAY_A);
+            $sql = "SELECT * FROM  $this->dbTable WHERE month(d_date) = %d ORDER BY d_date ASC";
+            $prepared = $wpdb->prepare( $sql, array( (int)$monthNumber ) );
+            $result = $wpdb->get_results($prepared, ARRAY_A);
         }
 
         return $result;
@@ -278,7 +280,7 @@ class DatabaseConnection
     public function getRows()
     {
         global $wpdb;
-        $sql = "SELECT * FROM ". $this->dbTable ." WHERE year(d_date) = (select max(year(d_date)) from " . $this->dbTable . ")";
+        $sql = "SELECT * FROM ". $this->dbTable ." WHERE year(d_date) = YEAR(CURDATE())";
         return  $wpdb->get_results($sql, ARRAY_A);
     }
 
