@@ -19,8 +19,8 @@ class TimetablePrinter
         "iqamah" => "Iqamah",
         "standard" => "Standard",
         "hanafi" => "Hanafi",
-        "fast_begins" => "Fast Begins",
-        "fast_ends" => "Fast Ends",
+        "fast_begins" => "Suhoor End",
+        "fast_ends" => "Iftar Start",
         "jumuah" => "Jumuah"
     );
 
@@ -247,8 +247,12 @@ class TimetablePrinter
         $intlDate = '';
         $this->localNumbers = $this->getLocalNumbers();
         foreach ($result as $number) {
-            $intlDate .= $this->localNumbers[$number];
-            if (empty($this->localNumbers[$number]) && $number !== '0') {
+            if (in_array($number, $this->localNumbers)) {
+                $intlDate .= $this->localNumbers[$number];
+                if (empty($this->localNumbers[$number]) && $number !== '0') {
+                    $intlDate .= $number;
+                }
+            } else {
                 $intlDate .= $number;
             }
         }
