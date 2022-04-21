@@ -5,7 +5,7 @@ Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, sa
 Requires at least: 4.5
 Requires PHP: 5.6
 Tested up to: 5.9
-Stable tag: 2022.04.15
+Stable tag: 2022.04.21
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,7 @@ Once the installation above is done, this will allow you
 9. **[monthlytable heading="Månedlige Tidsplan"]** - Display monthly time table heading in any language, default is 'Monthly Time Table for'
 10. **[digital_screen]** - Display prayer time on big monitors in the masjid
 11. **[quran_verse]** - Display a random verse from the Holy Quran 
+12. **[disable_overnight_dim] - disable dimming overnight dimming of the digital screen 
 ... and more. Check the 'helps-and-tips' page in plugin settings once you install it.
 
 == Installation ==
@@ -127,14 +128,12 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2022.04.15 =
-* Introducing Adhan playback 15 minutes before iqamah 
-* In Ramadan Fajr adhan will be played on the Fajr start time instead
-* Fix JS error
+= 2022.04.21 =
+* Option for deactivating tomorrow time 
+* Load City with search option 
 
 == Upgrade Notice ==
 
-= 2022.04.15 =
-* Introducing Adhan playback 15 minutes before iqamah 
-* In Ramadan Fajr adhan will be played on the Fajr start time instead
-* Fix JS error
+= 2022.04.21 =
+* Option for deactivating tomorrow time 
+* Load City with search option 
