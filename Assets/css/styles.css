@@ -246,7 +246,6 @@ select.otherMonth  {
 }
 
 span.dpt-donation {
-    float: right;
     width: auto;
     color: #000000;
     background-color: maroon;
@@ -894,7 +893,10 @@ ul.clock li#sec {
 div.carousel-item a{
     text-decoration: none;
 }
-
+p.adhan-copy{
+    color: blue;
+    font-family: monospace;
+}
 /*Print*/
 @media print {
     * {

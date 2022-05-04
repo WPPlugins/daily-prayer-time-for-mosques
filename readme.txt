@@ -5,7 +5,7 @@ Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, sa
 Requires at least: 4.5
 Requires PHP: 5.6
 Tested up to: 5.9
-Stable tag: 2022.04.22
+Stable tag: 2022.05.04
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,33 +109,33 @@ Please check/update your timezone settings in Settings > General
 Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Screenshots ==
-1. Upload timetable
-2. Translate in any language
-3. Hijri date settings
-4. Change timetable look and feel
-5. Update monthly prayer time from admin section
-6. Digital screen settings
-7. Jumuah, Ramadan, Asr and Iqamah notification settings
-8. API docs
-9. Widget settings
-10. Example 1: daily prayer times
-11. Example 2: monthly prayer times
-12. Digital screen or mobile screen
-13. Example1: Using individual shortcode
-14. Example2: Using individual shortcode
-15. API response
-16. Iqamah change notification for tomorrow
+1. Masjid and Mobile display
+2. Display time remaining for next prayer
+3. Random Quran verse
+4. Add hadith or your own message
+5. Design anyway you like
+6. Design anyway you like
+7. Design anyway you like
+8. Default Website daily view
+9. Default Website monthly view
+10. Settings page
+11. Sample 1
+12. Sample 2
 
 == Changelog ==
 
-= 2022.04.22 =
-* Option for deactivating tomorrow time 
-* Load City with search option 
-* Fix quick update times
+= 2022.05.04 =
+* Quick update monthly prayer time
+* Adhan settings 
+* Arabic month in arabic 
+* Automatic ramadan display 
+* New div layout
 
 == Upgrade Notice ==
 
-= 2022.04.22 =
-* Option for deactivating tomorrow time 
-* Load City with search option 
-* Fix quick update times
+= 2022.05.04 =
+* Quick update monthly prayer time
+* Adhan settings 
+* Arabic month in arabic 
+* Automatic ramadan display 
+* New div layout
