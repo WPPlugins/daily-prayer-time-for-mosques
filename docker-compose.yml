@@ -3,6 +3,7 @@ version: "3.3"
 services:
   db:
     container_name: 'local-wordpress-db'
+    platform: linux/x86_64
     image: mysql:5.7
     volumes:
       - mysql_data:/var/lib/mysql
@@ -21,7 +22,8 @@ services:
       - db
     image: wordpress:latest
     volumes:
-      - /home/muhammad/work/wpplugins/daily-prayer-time-for-mosques/trunk/:/var/www/html/wp-content/plugins/dpt
+      #- /home/muhammad/work/wpplugins/daily-prayer-time-for-mosques/trunk/:/var/www/html/wp-content/plugins/dpt
+      - /Users/mmrs151/work/wpplugins/daily-prayer-time-for-mosques/trunk:/var/www/html/wp-content/plugins/dpt
     ports:
       - "8888:80"
     restart: always

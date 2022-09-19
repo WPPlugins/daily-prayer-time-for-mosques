@@ -60,7 +60,7 @@ class HijriDate
         $month = $this->hijriMonth[(int) $date['month'] - 1];
         $year = $date['year'];
 
-        $this->isRamadan = str_contains($month, 'Ramadan');
+        $this->isRamadan = strpos($month, 'Ramadan');
 
         if ( get_option('hijri-arabic-chbox') ) {
             $day = $this->getArabicNumber($day);
@@ -85,7 +85,7 @@ class HijriDate
 
     public function isRamadan()
     {
-        return $this->isRamadan;
+        return $this->isRamadan OR get_option('ramadan_chbox');
     }
 
     /**
