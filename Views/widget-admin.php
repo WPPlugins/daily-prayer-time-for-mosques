@@ -63,6 +63,7 @@ if (! empty($_POST['languageSettings'])) {
 if (! empty($_POST['hijriSettings'])) {
     $data = [
         'hijri-chbox' => sanitize_text_field($_POST['hijri-chbox'] ?? ''),
+        'hijri-ummul-qura' => sanitize_text_field($_POST['hijri-ummul-qura'] ?? ''),
         'hijri-arabic-chbox' => sanitize_text_field($_POST['hijri-arabic-chbox'] ?? ''),
         'hijri-adjust' => sanitize_text_field($_POST['hijri-adjust']),
         'imsaq' => sanitize_text_field($_POST['imsaq']),

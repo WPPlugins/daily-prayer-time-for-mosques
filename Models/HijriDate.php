@@ -1,4 +1,5 @@
 <?php
+require_once "Hijri/hijri.class.php";
 
 class HijriDate
 {
@@ -54,7 +55,12 @@ class HijriDate
             $year = $parts[2];
         }
 
+        $isUmmulQura = get_option('hijri-ummul-qura');
         $date = $this->greg2Hijri($day, $month, $year);
+        if ($isUmmulQura) {
+            $date = $this->getUmmulQuraDate($day, $month, $year);
+        }
+
 
         $day = $date['day'];
         $month = $this->hijriMonth[(int) $date['month'] - 1];
@@ -158,5 +164,21 @@ class HijriDate
     private function getArabicMonth($month)
     {
         return $this->arabicMonth[$month];
+    }
+
+    private function getUmmulQuraDate(int $day, int $month, int $year)
+    {
+        $day = $day + (int) get_option('hijri-adjust');
+
+        $settings['umalqura'] = false; //get from settings 
+        $d = new hijri\Calendar($settings);
+
+        $hijri = $d->GregorianToHijri($year, $month,$day);
+
+        return array(
+            'day' => $hijri["d"],
+            'month' => $hijri["m"],
+            'year' => $hijri['y']
+        );
     }
 }
