@@ -5,7 +5,7 @@ Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, sa
 Requires at least: 4.5
 Requires PHP: 5.6
 Tested up to: 6.1
-Stable tag: 2022.11.16
+Stable tag: 2022.12.18
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,11 +21,11 @@ Daily prayer time can be displayed vertically or horizontally in your preferable
 **You need to upload your masjid's timetable from plugin admin section.**
 
 = PULL REQUEST =
-[GIT Repository] https://bitbucket.org/mmrs151/daily-prayer-time-for-mosques
+[GIT Repository] https://bitbucket.org/daily-prayer-time/daily-prayer-time.bitbucket.io/src/master/
 Add your commit and make a pull request. Please describe your feature, I will add it to the core.
 Also, feel free to release my code with a new plugin name with your exiting new ideas added to it.
 My sole intention is to support the ummah.
-So I have absolutely no complain as long as you have the same intention.
+So I have absolutely no complain as long as you have the same intention, fi sabilillah.
 
 Mustafiz.
 
@@ -124,12 +124,10 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2022.11.16 =
-* Ummul qura calendar for hijri date 
-* seconds in digital clock 
+= 2022.12.18 =
+* Next year data in quick update tab
 
 == Upgrade Notice ==
 
-= 2022.11.16 =
-* Ummul qura calendar for hijri date 
-* seconds in digital clock 
+= 2022.12.18 =
+* Next year data in quick update tab
