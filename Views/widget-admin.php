@@ -3,6 +3,7 @@ require_once(__DIR__.'/../Models/Processors/CsvProcessor.php');
 require_once(__DIR__.'/../Models/Processors/LanguageProcessor.php');
 require_once(__DIR__.'/../Models/Processors/OtherProcessor.php');
 require_once(__DIR__.'/../Models/Processors/AdhanProcessor.php');
+require_once(__DIR__.'/../Models/Processors/DebugProcessor.php');
 require_once(__DIR__.'/../Models/Processors/HijriProcessor.php');
 require_once(__DIR__.'/../Models/Processors/QuickUpdateProcessor.php');
 require_once(__DIR__.'/../Models/Processors/ThemeSettingsProcessor.php');
@@ -42,6 +43,15 @@ if (isset($_POST['submit'])) {
 
     if ( $csvProcessor->isValidFile() ) {
         $csvProcessor->process();
+        delete_transient('nearest_city');
+        delete_option('fajr-delay');
+        delete_option('zuhr-delay');
+        delete_option('asr-delay');
+        delete_option('maghrib-delay');
+        delete_option('isha-delay');
+        delete_option('higher-lat');
+        delete_option('calc-method');
+        delete_option('asr-method');
     } else {
         echo "<p class='ui-state-error dptCenter'><b>Invalid csv file ?</b>";
         echo "</br>Found: <i>(". $csvProcessor->getFileType() .")</i></p>";
@@ -164,6 +174,15 @@ if (! empty($_POST['digitalScreen'])) {
     $themeSettings = new DPTDigitalScreenProcessor($data);
     $themeSettings->process();
 }
+
+if (! empty($_POST['debugLogSettings'])) {
+    $data = [
+        'debugLog' => sanitize_text_field($_POST['debugLog'] ?? '')
+    ];
+    $debugProcessor = new DPTdebugProcessor($data);
+    $debugProcessor->process();
+}
+
     $path = plugin_dir_url( __FILE__ ); // I am in Views
     $path .= '../';
     $newImage = esc_url( $path . 'Assets/images/new.jpg');
@@ -180,6 +199,7 @@ if (! empty($_POST['digitalScreen'])) {
         <li><a href="#tabs-7" data-tab-index="6">Adhan</a></li>
         <li><a href="#tabs-8" data-tab-index="7">Misc</a></li>
         <li><a href="#tabs-9" data-tab-index="8">API Doc</a></li>
+        <li><a href="#tabs-10" data-tab-index="8">Debug</a></li>
     </ul>
 
     <div id="tabs-1" class="wrap" xmlns="http://www.w3.org/1999/html">
@@ -216,6 +236,10 @@ if (! empty($_POST['digitalScreen'])) {
     
     <div id="tabs-9">
         <?php include 'Tabs/APIdoc.php' ?>
+    </div>
+
+    <div id="tabs-10">
+        <?php include 'Tabs/Debug.php' ?>
     </div>
 </div>
     <span class="dpt-donation"><a href="https://donate.uwt.org/Account/Index.aspx" target="_blank">Send Sadaqa to my GRAVE</a></span>
