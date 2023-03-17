@@ -2,6 +2,7 @@
 
 require_once( ABSPATH . 'wp-admin/includes/upgrade.php' );
 require_once('HijriDate.php');
+require_once('DPTHelper.php');
 require_once('Processors/DebugProcessor.php');
 
 
@@ -19,6 +20,9 @@ class DatabaseConnection
     /** @var HijriDate */
     private $hijriDate;
 
+    /** @var DPTHelper */
+    private $dptHelper;
+
     /** @var DebugProcessor */
     private $logger;
 
@@ -29,6 +33,7 @@ class DatabaseConnection
         $this->tableName = $wpdb->prefix . "timetable";
         $this->dbTable = "`" . DB_NAME . "`.`" . $this->tableName."`";
         $this->hijriDate = new HijriDate();
+        $this->dptHelper = new DPTHelper();
 
         $this->logger = new DPTDebugProcessor();
         $this->createTableIfNotExist();
@@ -64,6 +69,8 @@ class DatabaseConnection
             $result['tomorrow'] = $tomorrowPrayerTimes;            
         }
 
+        $result = $this->dptHelper->updateZuhrWithJummahTimes($result);
+        
         return $result;
     }
 
@@ -249,7 +256,7 @@ class DatabaseConnection
         $this->logger->log(__FILE__ . ' - ' . __LINE__ . ': ' . $sql);
 
         $result = $wpdb->get_results($sql, ARRAY_A);
-        
+
         if ( empty($result) ){
             $dates = $this->getRamadanDaysFromCalendar();
             $this->updateRamadanDays($dates);
@@ -416,7 +423,6 @@ class DatabaseConnection
         return $wpdb->query($sql);
     }
 }
-
 
 function user_current_time($format="")
 {
