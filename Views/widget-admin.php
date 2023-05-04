@@ -16,6 +16,8 @@ require_once(__DIR__.'/../Models/StartTime/WorldCities.php');
 require_once( 'TimetablePrinter.php' );
 
 
+ini_set('auto_detect_line_endings', true);
+
 if (isset($_POST['set-start-time'])  && check_admin_referer( 'csvUpload' )) {
     $data = [
         'city' => sanitize_text_field($_POST['city']),
@@ -52,7 +54,7 @@ if (isset($_POST['submit']) && check_admin_referer( 'csvUpload' )) {
         delete_option('asr-method');
     } else {
         echo "<p class='ui-state-error dptCenter'><b>Invalid csv file ?</b>";
-        echo "</br>Found: <i>(". esc_html($csvProcessor->getFileType()) .")</i></p>";
+        echo "</br>Found: <i>(". $csvProcessor->getFileType() .")</i></p>";
     }
 }
 
@@ -85,7 +87,6 @@ if (! empty($_POST['hijriSettings']) && check_admin_referer( 'hijriSettings' )) 
 
 if (! empty($_POST['adhanSettings']) && check_admin_referer( 'adhanSettings' )) {
     $data = [
-        'activateBeep' => sanitize_text_field($_POST['activateBeep'] ?? ''),
         'activateAdhan' => sanitize_text_field($_POST['activateAdhan'] ?? ''),
         'fajrAdhanUrl' => sanitize_text_field($_POST['fajrAdhanUrl']),
         'otherAdhanUrl' => sanitize_text_field($_POST['otherAdhanUrl']),
@@ -105,9 +106,7 @@ if (! empty($_POST['otherSettings']) && check_admin_referer( 'otherSettings' )) 
         'jumuah3' => sanitize_text_field($_POST['jumuah3']),
         'khutbahDim' => sanitize_text_field($_POST['khutbahDim']),
         'asrSelect' => sanitize_text_field($_POST['asrSelect']),
-        'jamah_changes' => sanitize_text_field($_POST['jamah_changes']),
-        'zawal' => sanitize_text_field($_POST['zawal']),
-        'ishraq' => sanitize_text_field($_POST['ishraq']),
+        'jamah_chas' => sanitize_text_field($_POST['jamah_changes']),
         'tomorrow_time' => sanitize_text_field($_POST['tomorrow_time'] ?? ''),
     ];
     $otherProcessor = new DPTOtherProcessor($data);
@@ -128,7 +127,6 @@ if (! empty($_POST['themeSettings']) && check_admin_referer( 'themeSettings' )) 
         'evenRow' => sanitize_text_field($_POST['evenRow']),
         'fontColor' => sanitize_text_field($_POST['fontColor']),
         'highlight' => sanitize_text_field($_POST['highlight']),
-        'highlightFont' => sanitize_text_field($_POST['highlightFont']),
         'notificationBackground' => sanitize_text_field($_POST['notificationBackground']),
         'notificationFont' => sanitize_text_field($_POST['notificationFont']),
         'prayerName' => sanitize_text_field($_POST['prayerName']),
@@ -136,9 +134,7 @@ if (! empty($_POST['themeSettings']) && check_admin_referer( 'themeSettings' )) 
         'digitalScreenRed' => sanitize_text_field($_POST['digitalScreenRed']),
         'digitalScreenLightRed' => sanitize_text_field($_POST['digitalScreenLightRed']),
         'digitalScreenGreen' => sanitize_text_field($_POST['digitalScreenGreen']),
-        'digitalScreenGreenFont' => sanitize_text_field($_POST['digitalScreenGreenFont']),
         'digitalScreenPrayerName' => sanitize_text_field($_POST['digitalScreenPrayerName']),
-        'digitalScreenSlideBg' => sanitize_text_field($_POST['digitalScreenSlideBg'] ?? ''),
     ];
     $themeSettings = new ThemeSettingsProcessor($data);
     $themeSettings->process();
@@ -151,22 +147,35 @@ if (! empty($_POST['digitalScreen']) && check_admin_referer( 'digitalScreen' )) 
         'ds-scroll-speed' => sanitize_text_field($_POST['ds-scroll-speed']),
         'ds-blink-text' => sanitize_text_field($_POST['ds-blink-text']),
         'ds-fading-msg' => sanitize_text_field($_POST['ds-fading-msg']),
-        'ds-additional-css' => trim($_POST['ds-additional-css'] ?? ''),
-        'template-chbox' => sanitize_text_field($_POST['template-chbox'] ?? ''),
+        'ds-additional-css' => sanitize_text_field($_POST['ds-additional-css']),
         'quran-chbox' => sanitize_text_field($_POST['quran-chbox'] ?? ''),
         'slider-chbox' => sanitize_text_field($_POST['slider-chbox'] ?? ''),
         'nextPrayerSlide' => sanitize_text_field($_POST['nextPrayerSlide']),
-        'ds-template' => sanitize_text_field($_POST['ds-template-hidden'] ?? $_POST['ds-template'] ?? ''),
         'transitionEffect' => sanitize_text_field($_POST['transitionEffect'] ?? ''),
         'transitionSpeed' => sanitize_text_field($_POST['transitionSpeed']),
+        'slider1' => sanitize_text_field($_POST['slider1']),
+        'slider1Url' => sanitize_text_field($_POST['slider1Url']),
+        'slider2' => sanitize_text_field($_POST['slider2']),
+        'slider2Url' => sanitize_text_field($_POST['slider2Url']),
+        'slider3' => sanitize_text_field($_POST['slider3']),
+        'slider3Url' => sanitize_text_field($_POST['slider3Url']),
+        'slider4' => sanitize_text_field($_POST['slider4']),
+        'slider4Url' => sanitize_text_field($_POST['slider4Url']),
+        'slider5' => sanitize_text_field($_POST['slider5']),
+        'slider5Url' => sanitize_text_field($_POST['slider5Url']),
+        'slider6' => sanitize_text_field($_POST['slider6']),
+        'slider6Url' => sanitize_text_field($_POST['slider6Url']),
+        'slider7' => sanitize_text_field($_POST['slider7']),
+        'slider7Url' => sanitize_text_field($_POST['slider7Url']),
+        'slider8' => sanitize_text_field($_POST['slider8']),
+        'slider8Url' => sanitize_text_field($_POST['slider8Url']),
+        'slider9' => sanitize_text_field($_POST['slider9']),
+        'slider9Url' => sanitize_text_field($_POST['slider9Url']),
+        'slider10' => sanitize_text_field($_POST['slider10']),
+        'slider10Url' => sanitize_text_field($_POST['slider10Url']),
+        'slider11' => sanitize_text_field($_POST['slider11']),
+        'slider11Url' => sanitize_text_field($_POST['slider11Url']),
     ];
-    for ($i = 1; $i <= 13; $i++) {
-        $data["slider$i"] = sanitize_text_field(wp_unslash($_POST["slider$i"] ?? ''));
-        $data["slider{$i}Url"] = esc_url_raw(wp_unslash($_POST["slider{$i}Url"] ?? ''));
-        $data["slider{$i}Days"] = isset($_POST["slider{$i}Days"])
-            ? (array) wp_unslash($_POST["slider{$i}Days"])
-            : array();
-    }
     $themeSettings = new DPTDigitalScreenProcessor($data);
     $themeSettings->process();
 }
@@ -183,29 +192,60 @@ if (! empty($_POST['debugLogSettings']) && check_admin_referer( 'debugLogSetting
     $path .= '../';
     $newImage = esc_url( $path . 'Assets/images/new.jpg');
 ?>
-<nav>
-  <div class="nav nav-tabs mb-3" id="nav-tab" role="tablist">
-    <a href="nav-home" class="nav-link active" id="nav-home-tab" data-bs-toggle="tab" data-bs-target="#nav-home" type="button" role="tab" aria-controls="nav-home" aria-selected="true">Home</a>
-    <a href="nav-quickUpdate" class="nav-link" id="nav-quickUpdate-tab" data-bs-toggle="tab" data-bs-target="#nav-quickUpdate" type="button" role="tab" aria-controls="nav-quickUpdate" aria-selected="false">Quick Update</a>
-    <a href="nav-digitalScreen" class="nav-link" id="nav-digitalScreen-tab" data-bs-toggle="tab" data-bs-target="#nav-digitalScreen" type="button" role="tab" aria-controls="nav-digitalScreen" aria-selected="false">Digital Screen</a>
-    <a href="nav-hijri" class="nav-link" id="nav-hijri-tab" data-bs-toggle="tab" data-bs-target="#nav-hijri" type="button" role="tab" aria-controls="nav-hijri" aria-selected="false">Hijri</a>
-    <a href="nav-theme" class="nav-link" id="nav-theme-tab" data-bs-toggle="tab" data-bs-target="#nav-theme" type="button" role="tab" aria-controls="nav-theme" aria-selected="false">Theme</a>
-    <a href="nav-language" class="nav-link" id="nav-language-tab" data-bs-toggle="tab" data-bs-target="#nav-language" type="button" role="tab" aria-controls="nav-language" aria-selected="false">Translate</a>
-    <a href="nav-adhan" class="nav-link" id="nav-adhan-tab" data-bs-toggle="tab" data-bs-target="#nav-adhan" type="button" role="tab" aria-controls="nav-adhan" aria-selected="false">Adhan</a>
-    <a href="nav-misc" class="nav-link" id="nav-misc-tab" data-bs-toggle="tab" data-bs-target="#nav-misc" type="button" role="tab" aria-controls="nav-misc" aria-selected="false">Misc</a>
-  </div>
-</nav>
-<div class="tab-content" id="nav-tabContent">
-  <div class="tab-pane show active" id="nav-home" role="tabpanel" aria-labelledby="nav-home-tab"><?php include 'Tabs/CsvUpload.php' ?></div>
-  <div class="tab-pane" id="nav-quickUpdate" role="tabpanel" aria-labelledby="nav-quickUpdate-tab"><?php include 'Tabs/QuickUpdate.php' ?></div>
-  <div class="tab-pane" id="nav-digitalScreen" role="tabpanel" aria-labelledby="nav-digitalScreen-tab"><?php include 'Tabs/DigitalScreen.php' ?></div>
-  <div class="tab-pane" id="nav-hijri" role="tabpanel" aria-labelledby="nav-hijri-tab"><?php include 'Tabs/HijriDate.php' ?></div>
-  <div class="tab-pane" id="nav-theme" role="tabpanel" aria-labelledby="nav-theme-tab"><?php include 'Tabs/ThemeSettings.php' ?></div>
-  <div class="tab-pane" id="nav-language" role="tabpanel" aria-labelledby="nav-language-tab"><?php include 'Tabs/ChangeLanguage.php' ?></div>
-  <div class="tab-pane" id="nav-adhan" role="tabpanel" aria-labelledby="nav-adhan-tab"><?php include 'Tabs/Adhan.php' ?></div>
-  <div class="tab-pane" id="nav-misc" role="tabpanel" aria-labelledby="nav-misc-tab"><?php include 'Tabs/OtherSettings.php' ?></div>
+
+<div id="tabs" style="display: none;">
+    <ul>
+        <li><a href="#tabs-1" data-tab-index="0">Set Prayer Times</a></li>
+        <li><a href="#tabs-2" data-tab-index="1">Quick Update Times</a></li>
+        <li><a href="#tabs-3" data-tab-index="2">Mobile/Masjid Display</a></li>
+        <li><a href="#tabs-4" data-tab-index="3">Hijri</a></li>
+        <li><a href="#tabs-5" data-tab-index="4">Theme</a></li>
+        <li><a href="#tabs-6" data-tab-index="5">Translate</a></li>
+        <li><a href="#tabs-7" data-tab-index="6">Adhan</a></li>
+        <li><a href="#tabs-8" data-tab-index="7">Misc</a></li>
+        <li><a href="#tabs-9" data-tab-index="8">API Doc</a></li>
+        <li><a href="#tabs-10" data-tab-index="8">Debug</a></li>
+    </ul>
+
+    <div id="tabs-1" class="wrap" xmlns="http://www.w3.org/1999/html">
+        <?php include 'Tabs/CsvUpload.php' ?>
+    </div>
+
+    <div id="tabs-2">
+        <?php include 'Tabs/QuickUpdate.php' ?>
+    </div>
+
+    <div id="tabs-3">
+        <?php include 'Tabs/DigitalScreen.php' ?>
+    </div>
+
+    <div id="tabs-4">
+        <?php include 'Tabs/HijriDate.php' ?>
+    </div>
+
+    <div id="tabs-5">
+        <?php include 'Tabs/ThemeSettings.php' ?>
+    </div>
+
+    <div id="tabs-6">
+        <?php include 'Tabs/ChangeLanguage.php' ?>
+    </div>
+
+    <div id="tabs-7">
+        <?php include 'Tabs/Adhan.php' ?>
+    </div>
+
+    <div id="tabs-8">
+        <?php include 'Tabs/OtherSettings.php' ?>
+    </div>
+    
+    <div id="tabs-9">
+        <?php include 'Tabs/APIdoc.php' ?>
+    </div>
+
+    <div id="tabs-10">
+        <?php include 'Tabs/Debug.php' ?>
+    </div>
 </div>
-<div class="pt-3">
     <span class="dpt-donation"><a href="https://donate.uwt.org/Account/Index.aspx" target="_blank">Send Sadaqa to my GRAVE</a></span>
     <span class="dpt-donation"><a href="https://wordpress.org/support/view/plugin-reviews/daily-prayer-time-for-mosques/reviews/#new-post" target="_blank">👍 Like it? </a></span>
-</div>

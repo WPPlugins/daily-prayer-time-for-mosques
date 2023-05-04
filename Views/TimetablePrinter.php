@@ -8,12 +8,10 @@ class TimetablePrinter
     protected $prayerLocal = array(
         "fajr" => "Fajr",
         "sunrise" => "Sunrise",
-        "ishraq" => "Ishraq",
         "zuhr" => "Zuhr",
         "asr" => "Asr",
         "maghrib" => "Maghrib",
-        "isha" => "Isha",
-        "zawal" => "Zawal"
+        "isha" => "Isha"
     );
 
     protected $headersLocal = array(
@@ -60,11 +58,8 @@ class TimetablePrinter
     protected $timesLocal = array(
         'date' => 'Date',
         'day' => 'Day',
-        'minute' => 'Minute',
-        'minutes' => 'Minutes',
-        'hour' => 'Hour',
+        'minute' => 'Minutes',
         'hours' => 'Hours',
-        'second' => 's',
         'iqamah update' => 'IQAMAH CHANGES:',
         'next prayer' => 'Next ...'
     );
@@ -107,7 +102,7 @@ class TimetablePrinter
         $this->localTimes = $this->getLocalTimes();
         $this->dptHelper = new DPTHelper();
         $this->hijriDate = new HijriDate();
-        $this->hijridateString = $this->hijriDate->getDate(date("d"), date("m"), date("Y"), true, true);
+        $this->hijridateString = $this->hijriDate->getDate(date("d"), date("m"), date("Y"), true);
     }
 
     public function getTableClass()
@@ -118,19 +113,24 @@ class TimetablePrinter
     public function getLocalPrayerNames($forAdmin=false, $enableJumuah=false)
     {
         $prayers_local = get_option('prayersLocal');
-        $localPrayerName =  $prayers_local;
 
+        $localPrayerName =  $prayers_local;
         if ( empty($prayers_local)) {
             $localPrayerName =  $this->prayerLocal;
+        } elseif (count($prayers_local) != count($this->prayerLocal)) {
+            delete_option( 'prayersLocal' );
+            $localPrayerName = $this->prayerLocal;
+        }
+
+        if (! $forAdmin && $enableJumuah){
+            if ($this->todayIsFriday()) {
+                $localPrayerName['zuhr'] = $this->getLocalHeaders()['jumuah'];
+            }
         }
 
         if (is_array($localPrayerName)) {
             $localPrayerName = array_map( 'sanitize_text_field', $localPrayerName);
             $localPrayerName = array_map('stripslashes', $localPrayerName);
-        }
-
-        if (!isset($localPrayerName['ishraq'])) {
-            $localPrayerName['ishraq'] = 'Israq';
         }
 
         return $localPrayerName;
@@ -180,7 +180,6 @@ class TimetablePrinter
     public function getLocalNumbers()
     {
         $numbers_local = get_option('numbersLocal');
-
         if (is_array($numbers_local)) {
             $numbers_local = array_map( 'sanitize_text_field', $numbers_local);
         }
@@ -204,11 +203,6 @@ class TimetablePrinter
         }
 
         return $times;
-    }
-
-    public function getLocalTimesKeys()
-    {
-            return array_keys($this->timesLocal);
     }
 
     public function setVertical($value=true)
@@ -246,25 +240,18 @@ class TimetablePrinter
         $result = str_split($wpDate);
         $intlDate = '';
         $this->localNumbers = $this->getLocalNumbers();
-
-        foreach ($result as $char) {
-            if (array_key_exists($char, $this->localNumbers)) {
-                $intlDate .= $this->localNumbers[$char];
+        foreach ($result as $number) {
+            if (in_array($number, $this->localNumbers)) {
+                $intlDate .= $this->localNumbers[$number];
+                if (empty($this->localNumbers[$number]) && $number !== '0') {
+                    $intlDate .= $number;
+                }
             } else {
-                $intlDate .= $char;
+                $intlDate .= $number;
             }
         }
 
         return $intlDate;
-    }
-
-    public function formatDateForPrayer24Hour($mysqlDate, $imsak=false)
-    {
-        $phpDate = strtotime($mysqlDate);
-        if ($imsak) {
-            $phpDate = $phpDate - ((int)get_option('imsaq') * 60);
-        }
-        return date('H:i', $phpDate);
     }
 
     public function getIntlNumber($numbers)
@@ -288,21 +275,20 @@ class TimetablePrinter
      * @param  string $day
      * @return string
      */
-    protected function getClass($month, $day, $weekday='')
+    protected function getClass($month, $day)
     {
         if ($day == user_current_time('j') && $month == user_current_time('m')){
             return "class = highlight";
-        } elseif($weekday=='Friday') {
-            return "class = Fri";
         }
     }
 
     /**
+     * @param  bool $isRamadan
      * @param  array $data
      * @param  bool $azanOnly
      * @return string|null
      */
-    protected function getFastingTdWithData($data, $azanOnly=null, $imsaq=false)
+    protected function getFastingTdWithData($isRamadan, $data, $azanOnly=null, $imsaq=false)
     {
         $html = "";
 
@@ -335,20 +321,15 @@ class TimetablePrinter
         $nextPrayer = $this->getNextPrayer($row);
 
         if ($apiCall) {
-            $nextPrayerTime = $this->getNextPrayerActualTime($row, $nextPrayer);
-            $nextAzanTime = $this->getNextAzanActualTime($row, $nextPrayer);
-            
             return [
                 'prayerName' => $nextPrayer,
-                'timeLeft' => $diff,
-                'iqamahTime' => $nextPrayerTime,
-                'azanTime' => $nextAzanTime
+                'timeLeft' => $diff
             ];
         }
 
         $hijriDate = '';
         if($row['displayHijriDate']) {
-            $hijriDate = $this->hijriDate->getDate(date("d"), date("m"), date("Y"), true, true);
+            $hijriDate = $this->hijriDate->getDate(date("d"), date("m"), date("Y"), true);
         }
 
         $printDates = '';
@@ -365,8 +346,9 @@ class TimetablePrinter
         return
             $printDates . '
         <div class="dptScNextPrayer">
-            <span class="nextPrayer">' . $this->getHeading($row, $nextPrayer). '</span> ' .
-            $this->getTimeLeftString($diff, $row);
+            <span class="green">
+                <span class="nextPrayer">' . $this->getHeading($row, $nextPrayer). '</span> ' .
+                $this->getTimeLeftString($diff, $row);
     }
 
     protected function getTimeLeftString($nextIqamah, $row)
@@ -381,9 +363,7 @@ class TimetablePrinter
                 $hours = (int)$hours;
                 $mins = $nextIqamah % 60;
                 $mins = (int)$mins;
-                $timeLeftText = $this->getLocalizedNumber( $hours ) .' '.$this->localTimes["hour"] .' '
-                    . $this->getLocalizedNumber( $mins ) .' '
-                    .$this->localTimes["minute"];
+                $timeLeftText = $this->getLocalizedNumber( $hours ) .' '.$this->localTimes["hours"] .' '. $this->getLocalizedNumber( $mins );
             }
 
         }
@@ -395,7 +375,8 @@ class TimetablePrinter
         $jamahTime = $this->getJamahTime( $row );
         $now = current_time( 'H:i');
         foreach ($jamahTime as $key=>$jamah) {
-            if ($jamah > $now ) {
+            $this->localPrayerNames[lcfirst($key)] . ' ' . $this->localHeaders['iqamah'] . ':';
+            if ($jamah >$now ) {
                 if ($key == 'Sunrise') {
                     $this->localPrayerNames[lcfirst($key)] . ':';
                 }
@@ -418,21 +399,21 @@ class TimetablePrinter
      */
     protected function getNextPrayer($row)
     {
-        return $this->dptHelper->getNextPrayer($row);
+        $now = current_time( 'H:i');
+
+        $jamahTime = $this->dptHelper->getJamahTime( $row );
+        foreach ($jamahTime as $jamah) {
+            if ($jamah > $now ) {
+                $prayer = array_search( $jamah, $row ); // asr_jamah or asr_begins
+                $prayer = explode( '_', $prayer);
+                return $prayer[0]; // asr
+            }
+        }
     }
 
     protected function getHeading($dbRow, $nextPrayer)
     {
         $iqamah = ($nextPrayer == 'sunrise') ? '' : $this->localHeaders['iqamah'];
-        if ($nextPrayer == 'zawal') {
-            return $this->localPrayerNames['zuhr'].' '. $iqamah;
-        }
-        if ($nextPrayer == 'ishraq') {
-            return $this->localPrayerNames['ishraq'];
-        }
-        if ($nextPrayer == 'jumuah') {
-            return $this->localHeaders['jumuah'];
-        }
         if ( is_null($nextPrayer)) {
             return $this->localPrayerNames['fajr'].' '. $iqamah;
         }
@@ -447,41 +428,29 @@ class TimetablePrinter
     {
         $nextPrayer = $this->getNextPrayer($dbRow);
 
-        if ($nextPrayer == 'zawal') {
-            $nextPrayer = 'zuhr';
+        $key = ($nextPrayer == 'sunrise') ? $nextPrayer : strtolower($nextPrayer.'_jamah');
+
+        if (isset($dbRow[$key])) {
+            $nextPrayerName = $dbRow[$key];
         }
 
-        if ($nextPrayer == 'jumuah') {
-            $nextPrayerTime = $dbRow['zuhr_jamah'];
-        } elseif ($nextPrayer == 'ishraq') {
-            $nextPrayerTime = $this->dptHelper->getIshraqTime($dbRow['sunrise']);
-        } else {
-            $key = ($nextPrayer == 'sunrise') ? $nextPrayer : strtolower($nextPrayer.'_jamah');
-
-            if (isset($dbRow[$key])) {
-                $nextPrayerTime = $dbRow[$key];
-            }
-
-            if (empty($nextPrayerTime)) {
-                $nextPrayerTime = $dbRow['nextFajr'];
-            }
+        if ( is_null($nextPrayer) ) {
+            $nextPrayerName = $dbRow['nextFajr'];
         }
-        $nextPrayerTime24Hours = $this->formatDateForPrayer24Hour($nextPrayerTime);
 
-        return
-            '
-            <input type="hidden" id="timezoneOffset" value="' . get_option('gmt_offset') .'">
-            <h2 id="dptScTimeCountDown" style="display: none">' . $nextPrayerTime24Hours. '</h2>
-            <h2 class="dptScTime">
-            <input type="hidden" value="' . htmlentities($this->getTimesLocalJson()) . '" id="localizedNumbers">
-            <input type="hidden" value="' . htmlentities($this->getTimesLocalJson()) . '" id="localizedTimes">    ' .
-            $this->formatDateForPrayer($nextPrayerTime). '
-            </h2>
-            <span class="timeLeftCountDown timeLeft '.$this->getIqamahClass( $nextIqamah ).'">
-                '.  $timeLeftText .'
-            </span>
+
+            return
+                '<h2 class="dptScTime">' .
+                $this->formatDateForPrayer($nextPrayerName). '
+                </h2> 
+                <span class="timeLeftCountDown timeLeft '.$this->getIqamahClass( $nextIqamah ).'"> 
+                    '.  $timeLeftText .' 
+                </span>
+                <span class="minLeftText"> ' . $minLeftText .'</span>
         </div>';
+
     }
+
 
 	/**
      * @param array $row
@@ -490,68 +459,10 @@ class TimetablePrinter
      */
     protected function getJamahTime(array $row)
     {
-        $jamahTimes = array( $row["fajr_jamah"], $row['sunrise'], $row["zuhr_jamah"], $row["asr_jamah"], $row["maghrib_jamah"], $row["isha_jamah"]);
-        $jamahNames = array("fajr", "sunrise", "zuhr", "asr", "maghrib", "isha");
-        return array_combine( $jamahNames, $jamahTimes );
+        $value = array( $row["fajr_jamah"], $row['sunrise'], $row["zuhr_jamah"], $row["asr_jamah"], $row["maghrib_jamah"], $row["isha_jamah"]);
 
-    }
+        return array_combine( array_keys($this->prayerLocal), $value );
 
-    protected function getNextPrayerActualTime(array $row, $nextPrayer)
-    {
-        if ($nextPrayer == 'zawal' || $nextPrayer == 'sunrise') {
-            return $row['sunrise'];
-        }
-
-        if ($nextPrayer == 'jumuah') {
-            return $row['zuhr_jamah'];
-        }
-
-        if ($nextPrayer == 'ishraq') {
-            return $this->dptHelper->getIshraqTime($row['sunrise']);
-        }
-
-        if (is_null($nextPrayer)) {
-            return $row['tomorrow']['fajr_jamah'] ?? null;
-        }
-
-        $key = strtolower($nextPrayer . '_jamah');
-        
-        if (isset($row[$key])) {
-            return $row[$key];
-        }
-        
-        return null;
-    }
-
-    protected function getNextAzanActualTime(array $row, $nextPrayer)
-    {
-        if ($nextPrayer == 'zawal' || $nextPrayer == 'sunrise') {
-            return $row['sunrise'];
-        }
-
-        if ($nextPrayer == 'jumuah') {
-            return $row['zuhr_begins'];
-        }
-
-        if ($nextPrayer == 'ishraq') {
-            return $this->dptHelper->getIshraqTime($row['sunrise']);
-        }
-
-        if ($nextPrayer == 'asr') {
-            return get_option('asrSelect') == 'hanafi' ? $row['asr_mithl_2'] : $row['asr_mithl_1'];
-        }
-
-        if (is_null($nextPrayer)) {
-            return $row['tomorrow']['fajr_begins'] ?? null;
-        }
-
-        $key = strtolower($nextPrayer . '_begins');
-        
-        if (isset($row[$key])) {
-            return $row[$key];
-        }
-        
-        return null;
     }
 
     /**
@@ -561,12 +472,9 @@ class TimetablePrinter
      */
     protected function getAzanTime(array $row)
     {
-        $jamahTimes = array( $row["fajr_begins"], $row['sunrise'], $row["zuhr_begins"], $row["asr_begins"], $row["maghrib_begins"], $row["isha_begins"]);
-        $jamahNames = array_keys($this->prayerLocal);
-        $jamahNames = array_filter($jamahNames, function($key) {
-            return !in_array($key, ['zawal', 'ishraq']);
-        }); // remove zawal and ishraq (they have no begins/jamah)
-        return array_combine( $jamahNames, $jamahTimes );
+        $value = array( $row["fajr_begins"], $row['sunrise'], $row["zuhr_begins"], $row["asr_begins"], $row["maghrib_begins"], $row["isha_begins"]);
+
+        return array_combine( array_keys($this->prayerLocal), $value );
     }
 
     /**
@@ -607,7 +515,7 @@ class TimetablePrinter
         $digitalScreenClass = "";
 
         if ($isDigitalScreen) {
-            $timeClass = "class='x-time-change bg-dark'";
+            $timeClass = "class='x-time-change'";
             $digitalScreenClass = "jamahChanges-" . $orientation;
 
         }
@@ -627,6 +535,8 @@ class TimetablePrinter
                 $prayer = explode('_', $key);
                 if ( $this->tomorrowIsFriday() ) {
                     $prayerNames['zuhr'] = $this->getLocalHeaders()['jumuah'];
+                } else {
+                    $prayerNames['zuhr'] = $this->prayerLocal['zuhr'];
                 }
                 $print .= "<span " . $style . $timeClass ." >" . $prayerNames[$prayer[0]] . ": " .  $this->getTimeForIqamahUpdate($prayerNames[$prayer[0]], $time) . "</span>";
             }
@@ -679,7 +589,7 @@ class TimetablePrinter
     }
 
     /**
-     * set khutbah dimming time on friday between sunrise and Asr
+     * set khutbah dimming time on friday between sunrise and Asr 
      */
     protected function getKhutbahDim(array $dbRow): int
     {
@@ -704,7 +614,7 @@ class TimetablePrinter
         return $this->dptHelper->isRamadan();
     }
 
-    public function getJumuahTimesArray($isVertical = false, $separator = " | ")
+    public function getJumuahTimesArray($isVertical=false)
     {
         $class = 'dsJumuah';
         if ($isVertical) {
@@ -716,26 +626,7 @@ class TimetablePrinter
         foreach ($jumuahArray as $jumuah) {
             $jumuahText[] = '<span class="' . $class . '">' . $this->formatDateForPrayer($jumuah) . '</span>';
         }
-        return implode($separator, $jumuahText);
-    }
+        return implode(' | ', $jumuahText);
 
-    public function getTimesLocalJson(): string
-    {
-        return
-        json_encode([
-            'minute' => $this->getLocalTimes()['minute'] ?? 'minute',
-            'minutes' => $this->getLocalTimes()['minutes'],
-            'hour' => $this->getLocalTimes()['hour'] ?? 'hour',
-            'hours' => $this->getLocalTimes()['hours'],
-            'second' => $this->getLocalTimes()['second'],
-        ],
-            JSON_UNESCAPED_UNICODE);
-    }
-
-    public function getNumbersLocalJson(): string
-    {
-        $localNumbers = $this->getLocalNumbers();
-        $localNumbers = array_combine(array_keys($localNumbers), $localNumbers);
-        return json_encode($localNumbers, JSON_UNESCAPED_UNICODE);
     }
 }

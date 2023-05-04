@@ -1,6 +1,6 @@
 <?php
-use IslamicNetwork\PrayerTimes\PrayerTimes;
-use IslamicNetwork\PrayerTimes\Method as PrayerTimesMethod;
+
+require_once(__DIR__. '/../StartTime/PrayTime.php');
 require_once(__DIR__. '/../db.php');
 
 if ( ! class_exists('DPTStartTimeProcessor')) {
@@ -11,9 +11,9 @@ if ( ! class_exists('DPTStartTimeProcessor')) {
         
         /** @var string[]  */
         private $prayerNames = array('fajr', 'sunrise', 'zuhr', 'asr', 'sunset', 'maghrib', 'isha' );
-
-        /** @var PrayerTimes */
-        private $islamicNetworkPrayerTimes;
+        
+        /** @var DPTPrayTime */
+        private $prayTime;
         
         /** @var array */
         private $data;
@@ -31,6 +31,7 @@ if ( ! class_exists('DPTStartTimeProcessor')) {
             if (is_array($data)) {
                 $this->data = array_map( 'sanitize_text_field', $data);
             }
+            $this->prayTime = new DPTPrayTime();
         }
         
         public function process()
@@ -39,31 +40,22 @@ if ( ! class_exists('DPTStartTimeProcessor')) {
             $calcMethod = $this->data['method'];
             $asrMethod = $this->data['asr-method'];
             $latLong = $this->getLatLong($this->data['city']);
+            $timeZone =  get_option('gmt_offset');
             $higherLatMethod = (int)$this->data['higher-lat'];
-
-            $this->islamicNetworkPrayerTimes = new PrayerTimes($calcMethod);
-            if ($calcMethod == 23) { // custom settings
-                $method = new PrayerTimesMethod('My Custom Method');
+            
+            if ($calcMethod == 6) { // custom settings
                 $fajrAngle = (int)$this->data['fajr-angle'];
                 $ishaAngle = (int)$this->data['isha-angle'];
-
-                $method->setFajrAngle((int)$this->data['fajr-angle']);
-                $method->setIshaAngleOrMins((int)$this->data['isha-angle']);
-
-                $this->islamicNetworkPrayerTimes->setMethod($method);
-
+                $this->prayTime->setFajrAngle($fajrAngle);
+                $this->prayTime->setIshaAngle($ishaAngle);
 
                 delete_option('fajr-angle');
                 delete_option('isha-angle');
 
                 add_option('fajr-angle', $fajrAngle);
                 add_option('isha-angle', $ishaAngle);
+    
             }
-            $this->islamicNetworkPrayerTimes->setAsrJuristicMethod($asrMethod);
-            $this->islamicNetworkPrayerTimes->setSchool($asrMethod);
-            $this->islamicNetworkPrayerTimes->setLatitudeAdjustmentMethod($higherLatMethod);
-
-
             delete_option('fajr-delay');
             delete_option('zuhr-delay');
             delete_option('asr-delay');
@@ -81,30 +73,24 @@ if ( ! class_exists('DPTStartTimeProcessor')) {
             add_option('higher-lat', $higherLatMethod);
             add_option('calc-method', $calcMethod);
             add_option('asr-method', $asrMethod);
-
+            
+            $this->prayTime->setCalcMethod($calcMethod);
+            $this->prayTime->setAsrMethod($asrMethod);
+            $this->prayTime->setHighLatsMethod($higherLatMethod);
+            
             $year = date('Y');
-            $date = new DateTime($year . '-1-1');
-            $endDate = new DateTime(($year + 1) . '-1-1');
+            $date = strtotime($year. '-1-1');
+            $endDate = strtotime(($year+ 1). '-1-1');
             
             while ($date < $endDate)
             {
-                $day = date('Y-m-d');
-                $times = $this->islamicNetworkPrayerTimes->getTimes($date, $latLong['lat'], $latLong['lng']);
-                $this->setTimezone($date);
-                $times = [
-                    'fajr' => $times['Fajr'],
-                    'sunrise' => $times['Sunrise'],
-                    'zuhr' => $times['Dhuhr'],
-                    'asr' => $times['Asr'],
-                    'sunset' => $times['Sunset'],
-                    'maghrib' => $times['Maghrib'],
-                    'isha' => $times['Isha']
-                ];
-
+                $day = date('Y-m-d', $date);
+                $times = $this->prayTime->getPrayerTimes($date, $latLong['lat'], $latLong['lng'], $timeZone);
                 $times = array_combine($this->prayerNames, $times);
-
+                $date += 24* 60* 60;  // next day
+        
                 $row = array (
-                    'd_date' => $date->format('Y-m-d'),
+                    'd_date' => $day,
                     'fajr_begins' => $times['fajr'],
                     'fajr_jamah' => $this->getJamahTime($day, $times['fajr'], $this->data['fajr-delay']),
                     'sunrise' => $times['sunrise'],
@@ -121,52 +107,25 @@ if ( ! class_exists('DPTStartTimeProcessor')) {
                     'hijri_date' => 0
                 );
                 $this->db->insertRow($row);
-                $date->modify('+1 day'); // next day
             }
-        }
-
-        /**
-         * @throws DateInvalidTimeZoneException
-         */
-        private function setTimezone(DateTime $date): void
-        {
-            $timezone_string = get_option('timezone_string');
-
-            if ($timezone_string) {
-                $timezone = new DateTimeZone($timezone_string);
-            } else {
-                // Fallback to the offset if timezone string is not set
-                $offset = get_option('gmt_offset');
-                $timezone = timezone_name_from_abbr('', $offset * 3600, 0);
-                if ($timezone === false) {
-                    $timezone = 'UTC';
-                }
-                $timezone = new DateTimeZone($timezone);
-            }
-            $date->setTimezone($timezone);
         }
         
         private function getJamahTime($date, $time, $mins)
         {
             $mins = empty($mins) ? 3 : $mins;
-            try{
-                $dt = new DateTime($date . ' ' . $time);
-                $dt->add(new DateInterval('PT' . $mins . 'M'));
-            
-                return $dt->format('H:i');
-            } catch(\Exception $e) {
-                error_log('!Failed to Set Prayer Times Automatically - : ' . $e->getMessage());
-            }
-            return '';
+            $dt = new DateTime($date . ' ' . $time);
+            $dt->add(new DateInterval('PT' . $mins . 'M'));
+        
+            return $dt->format('H:i');
         }
         
         private function getLatLong($cityId)
         {
-            $cityId = absint($cityId);
+            $cityId = sanitize_text_field( $cityId );
             $cityId = empty($cityId) ? 26 : $cityId; // DEFAULT LONDON
             
             global $wpdb;
-            $sql = $wpdb->prepare("SELECT lat, lng FROM $this->dbTable WHERE id = %d", $cityId);
+            $sql = "SELECT lat, lng FROM  $this->dbTable WHERE id = " . $cityId;
             $row = $wpdb->get_row($sql, ARRAY_A);
             
             return array(
@@ -174,6 +133,7 @@ if ( ! class_exists('DPTStartTimeProcessor')) {
                 'lng' => $row['lng']
             );
         }
+        
     }
     
 }

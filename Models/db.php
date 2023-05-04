@@ -269,39 +269,29 @@ class DatabaseConnection
 
     /**
      * @param array $row
-     * @return array
+     * @return int|bool
      */
     public function insertRow($row)
     {
         $this->deleteTransients();
 
         global $wpdb;
-        $columns = array(
-            'd_date', 'fajr_begins', 'fajr_jamah', 'sunrise', 'zuhr_begins',
-            'zuhr_jamah', 'asr_mithl_1', 'asr_mithl_2', 'asr_jamah',
-            'maghrib_begins', 'maghrib_jamah', 'isha_begins', 'isha_jamah',
-            'is_ramadan', 'hijri_date'
-        );
-        if (array_keys($row) !== $columns) {
-            return array('result' => false, 'date' => $row['d_date'] ?? 'Unknown');
-        }
 
-        $quotedColumns = array_map(function ($column) { return '`' . $column . '`'; }, $columns);
-        $placeholders = array_fill(0, count($columns), '%s');
-        $placeholders[13] = '%d';
-        $updates = array_map(function ($column) {
-            return '`' . $column . '` = VALUES(`' . $column . '`)';
-        }, array_slice($columns, 1));
-        $sql = 'INSERT INTO ' . $this->dbTable . ' (' . implode(', ', $quotedColumns) . ') VALUES ('
-            . implode(', ', $placeholders) . ') ON DUPLICATE KEY UPDATE ' . implode(', ', $updates);
-        $result = $wpdb->query($wpdb->prepare($sql, array_values($row)));
-        
-        $date = $row['d_date'] ?? 'Unknown';
-        
-        return [
-            'result' => $result,
-            'date' => $date
-        ];
+        $createIfNotUpdate = "INSERT INTO " .$this->dbTable. " VALUES (";
+
+        foreach ($row as $key => $value) {
+            $createIfNotUpdate .= "'" .$value. "',";
+        }
+        $createIfNotUpdate = rtrim($createIfNotUpdate, ', ');
+
+        $createIfNotUpdate .= " ) ON DUPLICATE KEY UPDATE ";
+        foreach ($row as $key => $value) {
+            $createIfNotUpdate .= $key. "='" .$value. "',";
+        }
+        $createIfNotUpdate = rtrim($createIfNotUpdate, ', ');
+        $createIfNotUpdate .= ';';
+
+        return $wpdb->query($createIfNotUpdate);
     }
 
     private function createTableIfNotExist()
@@ -343,8 +333,6 @@ class DatabaseConnection
 
         global $wpdb;
 
-        $asrStartField = get_option('asrSelect') == 'hanafi' ? 'asr_mithl_2' : 'asr_mithl_1';
-
         foreach ($monthData as $day) {
             $wpdb->update(
                 $this->tableName,
@@ -354,7 +342,7 @@ class DatabaseConnection
                     'sunrise' => $day['sunrise'],
                     'zuhr_begins' => $day['zuhr_begins'],
                     'zuhr_jamah' => $day['zuhr_jamah'],
-                    $asrStartField => $day['asr_begins'],
+                    'asr_mithl_1' => $day['asr_begins'],
                     'asr_jamah' => $day['asr_jamah'],
                     'maghrib_begins' => $day['maghrib_begins'],
                     'maghrib_jamah' => $day['maghrib_jamah'],
@@ -391,17 +379,10 @@ class DatabaseConnection
     {
         global $wpdb;
     
-        $sql = $wpdb->prepare(
-            "DELETE FROM {$this->dbTable} WHERE YEAR(d_date) != %d",
-            (int) current_time('Y')
-        );
+        $sql = "DELETE FROM " . $this->dbTable . 'WHERE YEAR(d_date) !=' . date('Y');
         $this->logger->log(__FILE__ . ' - ' . __LINE__ . ': ' . $sql);
-
-        $result = $wpdb->query($sql);
-        if ($result !== false) {
-            $this->deleteTransients();
-        }
-        return $result;
+        
+        return $wpdb->query($sql);
     }
 
     private function deleteTransients()

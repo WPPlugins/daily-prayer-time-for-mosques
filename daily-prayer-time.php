@@ -1,55 +1,12 @@
 <?php
 /*
 Plugin Name: Daily Prayer Time
-Version: 2026.11.29
-Requires at least: 6.6
-Requires PHP: 8.2
+Version: 2023.05.04
 Plugin URI: https://wordpress.org/plugins/daily-prayer-time-for-mosques/
 Description: Masjid Prayer time in any language, in any screen
 Author: <a href="http://mmrs151.wordpress.com">mmrs151</a>
-Text Domain: daily-prayer-time-for-mosques
-Domain Path: /languages
-License: GPLv2 or later
-License URI: https://www.gnu.org/licenses/gpl-2.0.html
-contributors: yasin84
+Contributors: <a href="http://vergedesign.co.uk/">Hjeewa</a>, <a href="https://profiles.wordpress.org/kams01">kams01</a>
 */
-require_once(__DIR__ . "/vendor/autoload.php");
-
-if ( ! function_exists( 'dpt_fs' ) ) {
-    // Create a helper function for easy SDK access.
-    function dpt_fs() {
-        global $dpt_fs;
-
-        if ( ! isset( $dpt_fs ) ) {
-            // Include Freemius SDK.
-            require_once dirname(__FILE__) . '/freemius/start.php';
-
-            $dpt_fs = fs_dynamic_init( array(
-                'id'                  => '15569',
-                'slug'                => 'daily-prayer-time-for-mosques',
-                'premium_slug'        => 'daily-prayer-time-premium',
-                'type'                => 'plugin',
-                'public_key'          => 'pk_9fc9f990dae6915c3d494a59d644d',
-                'is_premium'          => false,
-                'has_addons'          => false,
-                'has_paid_plans'      => false,
-                'menu'                => array(
-                    'slug'           => 'dpt',
-                    'account'        => false,
-                    'contact'        => false,
-                ),
-            ) );
-        }
-
-        return $dpt_fs;
-    }
-
-    // Init Freemius.
-    dpt_fs();
-    // Signal that SDK was initiated.
-    do_action( 'dpt_fs_loaded' );
-}
-
 require_once ('Models/Init.php');
 require_once ('Models/DailyShortCode.php');
 require_once ('Models/MonthlyShortCode.php');
@@ -65,7 +22,7 @@ require_once ('API/v1/PrayerTimeController.php');
 require_once ('Models/CustomPluginSettings.php');
 require_once ('Models/QuranADay/QuranDB.php');
 
-define('DPT_PLUGIN_VERSION', "2026.11.29");
+define('DPT_PLUGIN_VERSION', "2023.05.04");
 define('DPT_PLUGIN_FILE', plugin_basename(__FILE__));
 
 class DailyPrayerTime extends WP_Widget
@@ -88,7 +45,7 @@ class DailyPrayerTime extends WP_Widget
         if (get_option('dpt-init') != 1) {
             new Init();
         }
-//        delete_option('dpt-init'); // RESET EVERY REFRESH, ONLY ENABLE FOR TESTING
+//        delete_option('dpt-init'); // RESET EVERY REFRESH, ONLY AVAILABLE FOR TESTING
         
         new AdminMenu();
     
