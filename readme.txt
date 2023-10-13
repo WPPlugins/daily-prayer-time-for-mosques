@@ -3,9 +3,9 @@ Contributors: mmrs151, Hjeewa, kams01
 Donate link: https://donate.uwt.org/Account/Index.aspx
 Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, salat, namaz, fasting, Quran verse
 Requires at least: 4.5
-Requires PHP: 5.6
-Tested up to: 6.2
-Stable tag: 2023.08.19.1
+Requires PHP: 8
+Tested up to: 6.3.2
+Stable tag: 2023.10.13
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,10 +124,12 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2023.08.19.1 =
-* Search function fix for non-existent page 
+= 2023.10.13 =
+* Fix fading fadingMessages
+* Urgent appeal 
 
 == Upgrade Notice ==
 
-= 2023.08.19.1 =
-* Search function fix for non-existent page 
+= 2023.10.13 =
+* Fix fading fadingMessages
+* Urgent appeal 
