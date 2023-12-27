@@ -5,7 +5,7 @@ Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, sa
 Requires at least: 4.5
 Requires PHP: 8
 Tested up to: 6.4
-Stable tag: 2023.11.26
+Stable tag: 2023.12.28
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,10 +124,10 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2023.11.26 =
-* Display weekday in site language
+= 2023.12.28 =
+* Fix day and date mismatch
 
 == Upgrade Notice ==
 
-= 2023.11.26 =
-* Display weekday in site language
+= 2023.12.28 =
+* Fix day and date mismatch
