@@ -5,7 +5,7 @@ Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, sa
 Requires at least: 4.5
 Requires PHP: 8
 Tested up to: 6.4
-Stable tag: 2023.12.31
+Stable tag: 2024.03.28
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,10 +124,12 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2023.12.31 =
-* Fix digital screen date time view 
+= 2024.03.28 =
+* Display weekday in iaqmah/azan only montly view
+* Make digital clock based on wp settings
 
 == Upgrade Notice ==
 
-= 2023.12.31 =
-* Fix digital screen date time view 
+= 2024.03.28 =
+* Display weekday in iaqmah/azan only montly view
+* Make digital clock based on wp settings

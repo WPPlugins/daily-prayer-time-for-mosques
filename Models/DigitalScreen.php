@@ -100,6 +100,7 @@ class DigitalScreen extends DailyShortCode
             $date = date_i18n( 'l ' . get_option( 'date_format' ) );
         }
 
+
         $html = '
         <div class="container-fluid x-board">
             <input type="hidden" value="' . $this->canDimOvernight($this->getRow(), $this->disableOvernightDim) . '" id="overnightDim">
@@ -111,6 +112,7 @@ class DigitalScreen extends DailyShortCode
             <input type="hidden" value="' . htmlspecialchars(json_encode($this->getRefreshPoints())) . '" id="refreshPoint">
             
             <input type="hidden" value="' . get_option('activateAdhan') . '" id="activateAdhan">
+            <input type="hidden" value="' . $this->getWpHour() . '" id="clockHour">
 
             <input type="hidden" value="' . htmlspecialchars(json_encode($this->getOtherAdhanTimes())) . '" id="otherAdhanTimes">
             <input type="hidden" value="' . htmlspecialchars(json_encode($this->getFajrAdhanTime())) . '" id="fajrAdhanTime">
@@ -597,5 +599,13 @@ class DigitalScreen extends DailyShortCode
         );
 
         return $messages;
+    }
+
+    private function getWpHour()
+    {
+        $wpTimeFormat = explode(' ', date_i18n( 'l ' . get_option( 'time_format' ) ))[1];
+        $clockHour = explode(':', $wpTimeFormat);
+
+        return $clockHour[0];
     }
 }
