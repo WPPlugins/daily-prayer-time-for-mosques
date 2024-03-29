@@ -627,7 +627,7 @@ height: 70%;
     opacity: .8
 }
 .x-board tr.nextPrayer td{
-    background-color: red;
+    background-color: red !important;
 }
 
 .x-board .dptScTime{
