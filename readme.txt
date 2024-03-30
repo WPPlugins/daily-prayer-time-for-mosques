@@ -5,7 +5,7 @@ Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, sa
 Requires at least: 4.5
 Requires PHP: 8
 Tested up to: 6.4
-Stable tag: 2024.03.29
+Stable tag: 2024.03.30
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,10 +124,10 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2024.03.29 =
-* Fix next prayer highlight on digital screen 
+= 2024.03.30 =
+* Fix zuhr translation
 
 == Upgrade Notice ==
 
-= 2024.03.29 =
-* Fix next prayer highlight on digital screen 
+= 2024.03.30 =
+* Fix zuhr translation

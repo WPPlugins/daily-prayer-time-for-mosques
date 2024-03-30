@@ -535,9 +535,7 @@ class TimetablePrinter
                 $prayer = explode('_', $key);
                 if ( $this->tomorrowIsFriday() ) {
                     $prayerNames['zuhr'] = $this->getLocalHeaders()['jumuah'];
-                } else {
-                    $prayerNames['zuhr'] = $this->prayerLocal['zuhr'];
-                }
+                } 
                 $print .= "<span " . $style . $timeClass ." >" . $prayerNames[$prayer[0]] . ": " .  $this->getTimeForIqamahUpdate($prayerNames[$prayer[0]], $time) . "</span>";
             }
         }
