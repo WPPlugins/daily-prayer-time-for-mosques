@@ -110,7 +110,7 @@ class MonthlyTimetablePrinter extends TimetablePrinter
             $weekday = date_i18n("l", strtotime($day['d_date']), wp_timezone_string());
 
             $table .= "
-             <tr " . $this->getClass($today[1], $today[2]) . ">
+             <tr " . $this->getClass($today[1], $today[2], $weekday) . ">
                 <td>" . date_i18n(get_option( 'date_format' ), strtotime($day['d_date'])). ' '. $this->getHijriDate($today[2], $today[1], $today[0], $day, true) ."</td>
                 <td class=" . $weekday . ">" . $weekday . "</td>
 ";

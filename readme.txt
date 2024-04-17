@@ -4,8 +4,8 @@ Donate link: https://donate.uwt.org/Account/Index.aspx
 Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, salat, namaz, fasting, Quran verse
 Requires at least: 4.5
 Requires PHP: 8
-Tested up to: 6.4
-Stable tag: 2024.03.30
+Tested up to: 6.5
+Stable tag: 2024.04.18
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,12 +25,12 @@ Daily prayer time can be displayed vertically or horizontally in your preferable
 Add your commit and make a pull request. Please describe your feature, I will add it to the core.
 Also, feel free to release my code with a new plugin name with your exiting new ideas added to it.
 My sole intention is to support the ummah.
-So I have absolutely no complain as long as you have the same intention, fi sabilillah.
+So I have absolutely no complain as long as you have the same intention, Fi Sabilillah.
 
 Mustafiz.
 
 = Features =
-Once the installation above is done, this will allow you
+Once the installation above is done, this will allow the **Admin/Editor**
 
 - To display prayer start and jamah time
 
@@ -124,10 +124,20 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 
 == Changelog ==
 
-= 2024.03.30 =
-* Fix zuhr translation
+= 2024.04.18 =
+* Friday highlight
+* notification colour settings
+* Editor access Blink colour customisation
+* Automatic prayer time error log
+* Fix fading messages
+* Background colour class
 
 == Upgrade Notice ==
 
-= 2024.03.30 =
-* Fix zuhr translation
+= 2024.04.18 =
+* Friday highlight
+* notification colour settings
+* Editor access Blink colour customisation
+* Automatic prayer time error log
+* Fix fading messages
+* Background colour class
