@@ -595,15 +595,14 @@ class DigitalScreen extends DailyShortCode
         $messages = array_map('stripslashes', $messages);
         $messages = array_filter($messages);
         
+        array_push($messages, date_i18n( 'l ' . get_option( 'date_format' )));
+
         $hijriCheckbox = get_option('hijri-chbox');
         if ( ! empty($hijriCheckbox) ) {
             array_push($messages,
-                date_i18n( 'l ' . get_option( 'date_format' )),
                 $this->getHijriDate(date("d"), date("m"), date("Y"), $this->getRow())
             );
         }
-
-
 
         return $messages;
     }

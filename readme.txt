@@ -1,11 +1,11 @@
 === Daily Prayer Time ===
 Contributors: mmrs151, Hjeewa, kams01
 Donate link: https://donate.uwt.org/Account/Index.aspx
-Tags: prayer time, ramadan time, salah time, mosque timetable, islam, muslim, salat, namaz, fasting, Quran verse
+Tags: prayer time, salah time, salat, namaz, Quran verse
 Requires at least: 4.5
-Requires PHP: 8
+Requires PHP: 7.2
 Tested up to: 6.5
-Stable tag: 2024.04.18
+Stable tag: 2024.04.20
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,19 +125,11 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 == Changelog ==
 
 = 2024.04.18 =
-* Friday highlight
-* notification colour settings
-* Editor access Blink colour customisation
-* Automatic prayer time error log
-* Fix fading messages
-* Background colour class
+* Fix notification font
+* Fix date visibility without hijri'
 
 == Upgrade Notice ==
 
 = 2024.04.18 =
-* Friday highlight
-* notification colour settings
-* Editor access Blink colour customisation
-* Automatic prayer time error log
-* Fix fading messages
-* Background colour class
+* Fix notification font
+* Fix date visibility without hijri'
