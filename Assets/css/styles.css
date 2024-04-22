@@ -40,6 +40,9 @@ td.Fri, td.Friday{
 td input.Fri{
     color: red;
 }
+tr.Fri {
+    color: red;
+}
 td.Sat, td.Sun, td input.Sat, td input.Sun{
     color: green;
 }

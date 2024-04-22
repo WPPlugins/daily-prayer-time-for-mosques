@@ -275,7 +275,7 @@ class TimetablePrinter
      * @param  string $day
      * @return string
      */
-    protected function getClass($month, $day, $weekday)
+    protected function getClass($month, $day, $weekday='')
     {
         if ($day == user_current_time('j') && $month == user_current_time('m')){
             return "class = highlight";
@@ -285,12 +285,11 @@ class TimetablePrinter
     }
 
     /**
-     * @param  bool $isRamadan
      * @param  array $data
      * @param  bool $azanOnly
      * @return string|null
      */
-    protected function getFastingTdWithData($isRamadan, $data, $azanOnly=null, $imsaq=false)
+    protected function getFastingTdWithData($data, $azanOnly=null, $imsaq=false)
     {
         $html = "";
 
