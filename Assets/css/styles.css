@@ -141,7 +141,7 @@ table.dptTimetable tr:hover {
     background: #eee;
 }
 table.dptTimetable th.highlight, tr.highlight, td.highlight {
-    background-color: #F5FF92 !important;
+    background-color: #F5FF92;
     font-weight: bold;
 }
 

@@ -46,7 +46,6 @@ function displayImage($slide){
                     <tr class="ds-slides">
                         <td>Re-display Next Prayer</td>
                         <td><input type="number" class="slider-text" placeholder=" after number of slides" name="nextPrayerSlide" min="0" value=<?php echo esc_html(get_option("nextPrayerSlide") )?>>
-                            <i>0 to disable</i>
                         </td>
                     </tr>
                     <tr class="ds-slides">
@@ -161,7 +160,7 @@ function displayImage($slide){
                 <?php submit_button('Save changes', 'primary', 'digitalScreen'); ?>
             </form>
         </div>
-        <div class="col-sm-6 col-xs-12 highlight">
+        <div class="col-sm-6 col-xs-12" style="background-color: #eeeeee;">
             <h3 class="pt-2"><code>INSTRUCTIONS</code></h3>
             <li><a class="url" href="post-new.php?post_type=page">Create a new page</a></li>
             <li>Select page template <code>Digital Screen Prayer Time</code></li>

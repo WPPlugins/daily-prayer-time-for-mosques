@@ -100,7 +100,7 @@ if ( isset($rows[1])) {
                     <input type='submit' name="set-start-time" id="set-start-time" class='button button-primary' value='Set Prayer Time'>
                 </div>
         </div>
-        <div class="col-sm-6 col-xs-12" style="background: lightgrey;">
+        <div class="col-sm-6 col-xs-12" style="background: #eeeeee;">
             <h3>Upload Prayer Times Manually</h3>
             <div class="row" style="padding-bottom:10px;">
                 <div class="form-group col-sm-6">
