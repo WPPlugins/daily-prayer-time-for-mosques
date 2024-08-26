@@ -175,11 +175,11 @@ class DPTHelper
         }
 
         if ($isFajr && is_null($nextPrayerName)) {
-            return 'class="nextPrayer"';
+            return 'nextPrayer';
         }
 
         if ($nextPrayerName && (strpos($nextPrayerName, $prayerName) !== false)) {
-            return 'class="nextPrayer"';
+            return 'nextPrayer';
         }
 
         return '';
@@ -214,6 +214,13 @@ class DPTHelper
 
         return array_combine( $prayerName, $value );
 
+    }
+
+    public function getZawalTime($zuhrBegins)
+    {
+        $zawalMinutes = get_option('zawal');   
+
+        return date( "H:i:s", strtotime( $zuhrBegins. "-$zawalMinutes minute") ); 
     }
 
     /**
@@ -262,5 +269,23 @@ class DPTHelper
          }
 
         return $row;
+    }
+
+    public function isZawalTimeNext($row)
+    {
+        $userTime = user_current_time( 'H:i');
+        $now = new DateTime();
+        $now->setTimestamp(strtotime($userTime));
+
+        $sunrise = new DateTime();
+        $sunrise->setTimestamp(strtotime($row['sunrise']));
+
+        $zuhr = new DateTime();
+        $zuhr->setTimestamp(strtotime($row['zuhr_begins']));
+
+        if ($now > $sunrise && $now < $zuhr) { 
+            return true;
+        }
+        return false;
     }
 }

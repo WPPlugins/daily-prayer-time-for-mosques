@@ -4,7 +4,7 @@ DPT = {
     init: function() {
 
         this.monthlyCalendarChange();
-        this.displaySliderOptions();
+
         this.changeInputBackground();
         this.printDiv();
         this.startTimer();
@@ -13,41 +13,15 @@ DPT = {
         this.continiousMarquee();
         this.digitialClock();
 
-        this.displayCustomAngleFields();
         this.dimMonitorOvernight();
         this.dsRefreshQuranVerse();
 
         this.playFajrAdhan();
         this.playOtherAdhan();
 
-        this.makeCitySearchable();
         this.keepScreenOn();
-
         this.fadingMessages();
 
-    },
-
-
-    makeCitySearchable: function() {
-        var id = jQuery( "#csvUpload" ).html();
-        if (typeof id != 'undefined') {
-    
-            jQuery('.form-select').selectpicker();
-        }
-    },
-
-    displayCustomAngleFields: function() {
-        var id = jQuery( "#calculationMethod option:selected" ).val();
-        if ( id === '6') {
-            jQuery("#customMethod").show()
-        }
-        jQuery('#calculationMethod').on('change',function(){
-            if( jQuery(this).val() === '6'){ //custom settings
-                jQuery("#customMethod").show()
-            } else{
-                jQuery("#customMethod").hide()
-            }
-        });
     },
 
     monthlyCalendarChange: function () {
@@ -74,21 +48,6 @@ DPT = {
         });
 
         jQuery('#month').trigger('change');
-    },
-
-    displaySliderOptions: function () {
-        jQuery('input.oneChbox').on('change', function() {
-            jQuery('input.oneChbox').not(this).prop('checked', false);
-        });
-        var sliderChbox = jQuery("input#slider-chbox");
-
-        sliderChbox.on('click', function() {
-            jQuery(".ds-slides").toggle("slow");
-        });
-
-        if (! sliderChbox.is(':checked')) {
-            jQuery(".ds-slides").hide();
-        }
     },
 
     changeInputBackground: function () {
@@ -119,7 +78,11 @@ DPT = {
     },
 
     dsRefreshNextPrayer: function () {
-        if (jQuery('.x-board')[0] || jQuery('.x-board-modern')[0]) {        
+        if (
+            jQuery('.x-board')[0] 
+            || jQuery('.x-board-modern')[0]
+            || jQuery('.d-masjid-e-usman')[0]
+        ) {        
 
             jQuery.ajax({
                 url: timetable_params.ajaxurl,
@@ -144,9 +107,9 @@ DPT = {
 
 
     dsRefreshQuranVerse: function () {
-        if (! jQuery('.x-board')[0]) {
-            return;
-        }
+        // if (! jQuery('.x-board')[0]) {
+        //     return;
+        // }
         jQuery.ajax({
             url: timetable_params.ajaxurl,
             data: {
@@ -318,12 +281,14 @@ DPT = {
             var s = new Date().getSeconds();
             s = (s < 10) ? "0" + s : s;
             var ampm = new Date().getHours() < 12 ? 'AM' : 'PM';
-            jQuery("#ampm").html(s);
+            jQuery("#sec").html(s);
+            jQuery("#ampm").html(ampm);
             }, 1000);
     },
 
     playFajrAdhan: function() 
     {
+        console.log(DPTURLS.fajrAdhan);
         var activateAdhan = jQuery('#activateAdhan').val();
         if ( ! activateAdhan ) {
             return;
@@ -386,10 +351,11 @@ DPT = {
 
     fadingMessages: function(){
         var msg = jQuery('#fadingMessages').val();
-        msg = JSON.parse(msg);
         if (! msg ) {
             return;
         }
+        msg = JSON.parse(msg);
+
         fade();
         setInterval(fade, 10000);
 

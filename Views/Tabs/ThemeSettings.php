@@ -18,10 +18,6 @@
                         </td>
                     </tr>
                     <tr>
-                        <td>Background color</td>
-                        <td><input type="text" name="tableBackground" value="<?php echo esc_attr(get_option('tableBackground')) ?>" class="color-field"></td>
-                    </tr>
-                    <tr>
                         <td>Font color</td>
                         <td><input type="text" name="fontColor" value="<?php echo esc_attr(get_option('fontColor')) ?>" class="color-field"></td>
                     </tr>
@@ -47,6 +43,10 @@
                     </tr>
                     <tr><td><hr></td><td><strong>DIGITAL SCREEN</strong></td></tr>
                     <tr>
+                        <td>Background color</td>
+                        <td><input type="text" name="tableBackground" value="<?php echo esc_attr(get_option('tableBackground')) ?>" class="color-field"></td>
+                    </tr>
+                    <tr>
                         <td>Highlight next prayer</td>
                         <td><input type="text" name="highlight" value="<?php echo esc_attr(get_option('highlight')) ?>" class="color-field"></td>
                     </tr>
@@ -60,19 +60,19 @@
                     </tr>
 
                     <tr>
-                        <td style="width: 70%">Prayer name</td>
+                        <td style="width: 70%">Prayer name background</td>
                         <td><input type="text" name="digitalScreenPrayerName" value="<?php echo esc_attr(get_option('digitalScreenPrayerName')) ?>" class="color-field"></td>
                     </tr>
                     <tr>
-                        <td>Prayer begins</td>
+                        <td>Prayer begins background</td>
                         <td><input type="text" name="digitalScreenLightRed" value="<?php echo esc_attr(get_option('digitalScreenLightRed')) ?>" class="color-field"></td>
                     </tr>
                     <tr>
-                        <td>Iqamah</td>
+                        <td>Iqamah background</td>
                         <td><input type="text" name="digitalScreenRed" value="<?php echo esc_attr(get_option('digitalScreenRed')) ?>" class="color-field"></td>
                     </tr>
                     <tr>
-                        <td>Next prayer section</td>
+                        <td>Next prayer background</td>
                         <td><input type="text" name="digitalScreenGreen" value="<?php echo esc_attr(get_option('digitalScreenGreen')) ?>" class="color-field"></td>
                     </tr>
                     <tr>

@@ -8,11 +8,41 @@ function displayImage($slide){
 ?>
 <h3>Masjid/Mobile screen settings</h3>
 <div class="container-fluid">
+    <form class="form-group" name="digitalScreen" method="post">
+    <div class="row ds-templates">
+        <table class="table">
+            <tr>
+                <td class="align-middle">
+                <?php $template = plugins_url('../../Assets/images/EICT.png', __FILE__)?>
+                    <a href="<?php echo $template ?>" target="_new">
+                        <img src="<?php echo $template ?>" width="200px">
+                    </a>
+                    <br/>or use shortcode <code>template='eict'</code>
+                </td>
+                <td>
+                    <?php $template = plugins_url('../../Assets/images/masjid-e-usman.jpeg', __FILE__)?>
+                    <a href="<?php echo $template ?>" target="_new">
+                        <img src="<?php echo $template ?>" width="200px">
+                    </a>
+                    <br/>or use shortcode <code>template='usman'</code>
+                </td>
+                <td><img src="<?php echo plugins_url('../../Assets/images/new-template.png', __FILE__)?>" width="200px"></td>
+            </tr>
+            <tr>
+                <td style="width: 33%;"><input type="radio" name="ds-template" value="eict" <?php if(get_option("dsTemplate") === 'eict'){ echo 'checked'; } ?>><strong>Edgware Islamic Cultural Trust</strong></td>
+                <td><input type="radio" name="ds-template" value="usman" <?php if(get_option("dsTemplate") === 'usman'){ echo 'checked'; } ?>><strong>Masjid-E-Usman</strong></td>
+                <td><input type="radio" name="ds-template" value="" disabled><a href="mailto:mmrs151@gmail.com?subject=Add my design to your plugin" target="_new">Add Your Design</a></td>
+            </tr>
+        </table>
+    </div>
     <div class="row">
         <div class="col-sm-6 col-xs-12">
-            <form class="form-group" name="digitalScreen" method="post">
             <?php echo wp_nonce_field( 'digitalScreen'); ?>
                 <table class="table">
+                    <tr>
+                        <td class="active-slider">Select Template</td>
+                        <td><input class="templateChbox" type="checkbox" id="template-chbox" name="template-chbox" value="template" <?php if(get_option("template-chbox") === 'template'){ echo 'checked'; } ?>></td>
+                    </tr>
                     <tr>
                         <td class="active-slider">Fading Messages </br><i><sub>seperated by full stop.</sub></i></td>
                         <td>
@@ -20,7 +50,7 @@ function displayImage($slide){
                         </td>
                     </tr>
                     <tr>
-                        <td class="active-slider">Site Logo</td>
+                        <td class="active-slider">Custom Site Logo</td>
                         <td><input type="text" class="slider-text" placeholder="Any message or image url" name="ds-logo" size="30" value=<?php echo esc_html(get_option("ds-logo") )?>></td>
                     </tr>
                     <tr>
@@ -158,7 +188,6 @@ function displayImage($slide){
                     </tr>   
                 </table>
                 <?php submit_button('Save changes', 'primary', 'digitalScreen'); ?>
-            </form>
         </div>
         <div class="col-sm-6 col-xs-12" style="background-color: #eeeeee;">
             <h3 class="pt-2"><code>INSTRUCTIONS</code></h3>
@@ -174,5 +203,6 @@ function displayImage($slide){
             <li><code>[digital_screen view='vertical' blink='any text' blnk_link='https://valid.url' scroll='any text' scroll_link='https://valid.url']</code> Allows mobile user to click on the text and possibly pay donation</li>
         </div>
     </div>
+    </form>
 </div>
 

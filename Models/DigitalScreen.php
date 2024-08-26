@@ -40,10 +40,10 @@ class DigitalScreen extends DailyShortCode
     private $disableOvernightDim = false;
 
     /** @var string */
-    private $theme;
+    private $template;
 
     /** @var DPTHelper */
-    private $dptHelper;
+    protected $dptHelper;
 
     public function __construct($attr=array())
     {
@@ -58,9 +58,8 @@ class DigitalScreen extends DailyShortCode
 
     public function displayDigitalScreen()
     {
-        // $this->theme = 'modern';
-        if ($this->theme == 'modern') {
-            return $this->getModernTheme();
+        if ($this->template || get_option('template-chbox')) {
+            return $this->getTemplate();
         }
 
         $html = $this->getTopRow();
@@ -76,9 +75,34 @@ class DigitalScreen extends DailyShortCode
         return $html;
     }
 
-    private function getModernTheme()
+    private function getTemplate()
     {
-        include 'themes/modern-theme.php';
+        if ($template = get_option('dsTemplate')) {
+            $this->template = $template;
+        }
+        
+        include "design/$this->template.php";
+        $this->template = null;
+    }
+
+    private function getHiddenVariables()
+    {
+        return '
+            <input type="hidden" value="' . $this->canDimOvernight($this->getRow(), $this->disableOvernightDim) . '" id="overnightDim">
+            <input type="hidden" value="' . $this->screenTimeout . '" id="screenTimeout">
+            
+            <input type="hidden" value="' . $this->getKhutbahDim($this->getRow()) . '" id="khutbahDim">
+            <input type="hidden" value="' . $this->getTaraweehDim($this->getRow()) . '" id="taraweehDim">
+            
+            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getRefreshPoints())) . '" id="refreshPoint">
+            
+            <input type="hidden" value="' . get_option('activateAdhan') . '" id="activateAdhan">
+            <input type="hidden" value="' . $this->getWpHour() . '" id="clockHour">
+
+            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getOtherAdhanTimes())) . '" id="otherAdhanTimes">
+            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getFajrAdhanTime())) . '" id="fajrAdhanTime">
+            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getFadingMessages())) . '" id="fadingMessages">
+        ';
     }
 
     private function getTopRow()
@@ -100,23 +124,9 @@ class DigitalScreen extends DailyShortCode
             $date = date_i18n( 'l ' . get_option( 'date_format' ) );
         }
 
-
         $html = '
         <div class="container-fluid x-board">
-            <input type="hidden" value="' . $this->canDimOvernight($this->getRow(), $this->disableOvernightDim) . '" id="overnightDim">
-            <input type="hidden" value="' . $this->screenTimeout . '" id="screenTimeout">
-            
-            <input type="hidden" value="' . $this->getKhutbahDim($this->getRow()) . '" id="khutbahDim">
-            <input type="hidden" value="' . $this->getTaraweehDim($this->getRow()) . '" id="taraweehDim">
-            
-            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getRefreshPoints())) . '" id="refreshPoint">
-            
-            <input type="hidden" value="' . get_option('activateAdhan') . '" id="activateAdhan">
-            <input type="hidden" value="' . $this->getWpHour() . '" id="clockHour">
-
-            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getOtherAdhanTimes())) . '" id="otherAdhanTimes">
-            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getFajrAdhanTime())) . '" id="fajrAdhanTime">
-            <input type="hidden" value="' . htmlspecialchars(json_encode($this->getFadingMessages())) . '" id="fadingMessages">
+            ' . $this->getHiddenVariables() . '
 
             <div class="row top-row dpt-bg">
                 <div class="time bg-dark ' . $timeClass . 'col-xs-12 text-center ' . $height . '">
@@ -126,7 +136,7 @@ class DigitalScreen extends DailyShortCode
                       <li id="pointx">:</li>
                       <li id="min"></li>
                       <li id="pointx">:</li>
-                      <li id="ampm"></li>
+                      <li id="sec"></li>
                   </ul>
                 </div>
                 </div>
@@ -140,14 +150,29 @@ class DigitalScreen extends DailyShortCode
                     </div>
                 </div>
                 <div class="col-sm-2 col-xs-12 text-right align-middle padding-null">';
-        $isLogo = get_option('ds-logo');
-        if ( $isLogo && ! $this->isPortrait) {
-            $html .= '<img class="logo" src="' . $isLogo . '">';
-        }
+
+        $html .= $this->getLogoUrl();
+        
         $html .=
             '</div>
             </div>';
         return $html;
+    }
+
+    private function getLogoUrl()
+    {
+        if ($this->isPortrait ) {
+            return;
+        }
+
+        $isLogo = get_option('ds-logo');
+        if ( $isLogo) {
+            return '<img class="logo" src="' . $isLogo . '">';
+        } else {
+            $custom_logo_id = get_theme_mod( 'custom_logo' );
+            $image_url = wp_get_attachment_image_url ( $custom_logo_id , 'full' );    
+            return '<img class="logo" src="' . $image_url . '">';
+        }
     }
 
     private function getMiddleRow()
@@ -155,6 +180,7 @@ class DigitalScreen extends DailyShortCode
         $leftClass = "col-sm-5 col-xs-12 bg-red height-100 padding-null text-center";
         $rightClass = "col-sm-7 col-xs-12 padding-null text-center bg-green height-100 padding-null";
         $verticalClass = "";
+        $sunriseOrZawal = $this->getSunriseOrZawal();
 
         if ( $this->isPortrait ) {
             $verticalClass = "vertical";
@@ -180,21 +206,21 @@ class DigitalScreen extends DailyShortCode
                     </tr>
                     </thead>
                     <tbody>
-                        <tr ' . $this->getNextPrayerClass('fajr', $this->row, true) . '>
+                        <tr class=' . $this->getNextPrayerClass('fajr', $this->row, true) . '>
                             <td class="prayerName">
                                 <span>' . $this->getLocalPrayerNames()['fajr'] . '</span>
                             </td>
                             <td class="l-red">' . do_shortcode("[fajr_start]") . '</td>
                             <td>' . do_shortcode("[fajr_prayer]") . '</td>
                         </tr>
-                        <tr ' . $this->getNextPrayerClass('sunrise', $this->row) . '>
-                            <td class="prayerName"><span>' . $this->getLocalPrayerNames()['sunrise'] . '</span></td>
-                            <td class="prayerName sunrise" colspan="2">' . do_shortcode("[sunrise]") . '</td>
+                        <tr class=' . $this->getNextPrayerClass($sunriseOrZawal, $this->row) . '>
+                            <td class="prayerName"><span>' . $this->getLocalPrayerNames()[$sunriseOrZawal] . '</span></td>
+                            <td class="prayerName sunrise" colspan="2">' . do_shortcode("[$sunriseOrZawal]") . '</td>
                         </tr>';
 
 
             $html .= '
-            <tr ' . $this->getNextPrayerClass('zuhr', $this->row) . '>
+            <tr class=' . $this->getNextPrayerClass('zuhr', $this->row) . '>
                 <td class="prayerName"><span>' . $this->getLocalPrayerNames()['zuhr'] . '</span></td>
                 <td class="l-red">' . do_shortcode("[zuhr_start]") . '</td>
                 <td>' . do_shortcode("[zuhr_prayer]") . '</td>
@@ -202,23 +228,23 @@ class DigitalScreen extends DailyShortCode
     ';
 
         $html .=
-        '<tr ' . $this->getNextPrayerClass('asr', $this->row) . '>
+        '<tr class=' . $this->getNextPrayerClass('asr', $this->row) . '>
             <td class="prayerName"><span>' . $this->getLocalPrayerNames()['asr'] . '</span></td>
             <td class="l-red">' . do_shortcode("[asr_start]") . '</td>
             <td>' . do_shortcode("[asr_prayer]") . '</td>
         </tr>
-        <tr ' . $this->getNextPrayerClass('maghrib', $this->row) . '>
+        <tr class=' . $this->getNextPrayerClass('maghrib', $this->row) . '>
             <td class="prayerName"><span>' . $this->getLocalPrayerNames()['maghrib'] . '</span></td>
             <td class="l-red">' . do_shortcode("[maghrib_start]") . '</td>
             <td>' . do_shortcode("[maghrib_prayer]") . '</td>
         </tr>
-        <tr ' . $this->getNextPrayerClass('isha', $this->row) . '>
+        <tr class=' . $this->getNextPrayerClass('isha', $this->row) . '>
             <td class="prayerName"><span>' . $this->getLocalPrayerNames()['isha'] . '</span></td>
             <td class="l-red">' . do_shortcode("[isha_start]") . '</td>
             <td>' . do_shortcode("[isha_prayer]") . '</td>
         </tr>';
             $html .= '
-                <tr ' . $this->getNextPrayerClass('jumuah', $this->row) . '>
+                <tr class=' . $this->getNextPrayerClass('jumuah', $this->row) . '>
                     <td class="prayerName"><span>' . stripslashes($this->getLocalHeaders()['jumuah']) . '</span></td>
                     <td colspan="2" class="prayerName l-red sunrise">                    
                         ' . $this->getJumuahTimesArray($this->isPortrait) . '                        
@@ -256,6 +282,16 @@ class DigitalScreen extends DailyShortCode
         ';
 
         return $html;
+    }
+
+    private function getSunriseOrZawal()
+    {
+        if (get_option('zawal')) {
+            if($this->getNextPrayerClass('zuhr', $this->row)){
+                return 'zawal';
+            } 
+        }
+        return 'sunrise';
     }
 
     private function getBottomRow()
@@ -311,7 +347,8 @@ class DigitalScreen extends DailyShortCode
         return $html;
     }
 
-    private function getPresentationRow()
+
+    private function getQuranSlides()
     {
         $transitionEffect = get_option('transitionEffect');
         $transitionSpeed = get_option('transitionSpeed');
@@ -320,6 +357,24 @@ class DigitalScreen extends DailyShortCode
             <div class="row middle-row bg-red">
             <div id="carouselExampleIndicators" class="carousel slide ' . $transitionEffect . ' height-100" data-bs-ride="carousel">
                 <div class="carousel-inner">
+                    ' . $this->getOtherSlides($transitionSpeed) . '
+                </div>
+            </div>
+        </div>
+        ';
+
+        return $html;
+    }
+
+    private function getPresentationRow()
+    {
+        $transitionEffect = get_option('transitionEffect');
+        $transitionSpeed = get_option('transitionSpeed');
+
+        $html ='
+            <div class="row middle-row bg-red height-100">
+            <div id="carouselExampleIndicators" class="carousel slide ' . $transitionEffect . ' height-100" data-bs-ride="carousel">
+                <div class="carousel-inner height-100">
                     ' . $this->getPresentationSlides($transitionSpeed) . '
                 </div>
             </div>
@@ -581,8 +636,8 @@ class DigitalScreen extends DailyShortCode
             $this->presentationSlides = explode(',', esc_attr($attr['slides']));
         }
 
-        if ( isset($attr['theme']) ) {
-            $this->theme = esc_attr($attr['theme']);
+        if ( isset($attr['template']) ) {
+            $this->template = esc_attr($attr['template']);
         }
     }
 

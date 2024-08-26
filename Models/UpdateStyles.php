@@ -38,13 +38,22 @@ class UpdateStyles
         $css = '';
         $tableBackground = get_option('tableBackground');
         if (! empty($tableBackground)) {
-            $css = "
-                table.customStyles {
-                    background-color: ". $tableBackground
-                ."}
-                .customStyles {
-                    background-color: ". $tableBackground . " !important"
-                ."}
+            $css = "        
+                .x-board-modern #time-table-section {
+                    background-color: $tableBackground 
+                }
+                .x-board-modern .date-english-arabic {
+                    background-color: $tableBackground 
+                }
+                .green {
+                    color: $tableBackground 
+                }
+                .x-board-modern .mosque-name h2 {
+                    color: $tableBackground 
+                }
+                .x-board-modern .clock {
+                    color: $tableBackground 
+                }
                 ";
         }
 
@@ -101,23 +110,45 @@ class UpdateStyles
         if (! empty($prayerName)) {
             $css .= "
                 table.customStyles th.prayerName{
-                    background:" . get_option('prayerName')  . ";" .
-                    "color: " . get_option( 'prayerNameFont' )
+                    background:" . get_option('prayerName')  . 
+                "}";
+        }
 
-                ."}";
+        $prayerNameFont = get_option('prayerNameFont');
+        if (! empty($prayerNameFont)) {
+            $css .= "
+                table.customStyles th.prayerName{
+                    color: " . get_option( 'prayerNameFont' )
+                ."}
+
+                .x-board-modern #time-table-section h4{
+                    color: " . get_option( 'prayerNameFont' ) .
+                "}";
         }
 
         $highlight = get_option('highlight');
         if (! empty($highlight)) {
             $css .= "
-                table.customStyles tr.highlight, th.highlight, td.highlight, div.highlight{
+                table.customStyles tr.highlight, th.highlight, td.highlight{
                     font-weight: bold;
-                    background:" . get_option('highlight') ."!important"
+                    background:" . $highlight ."!important"
                 ."}
                 
                 .x-board tr.nextPrayer td{
-                    background-color: " . get_option('highlight') ."!important" ."
-                }";
+                    background-color: " . $highlight ."!important" ."
+                }
+
+                .x-board-modern h4.nextPrayer, p.nextPrayer {
+                    color: " . $highlight ."!important" ."
+                }
+
+                .d-masjid-e-usman  .nextPrayer h3, .nextPrayer .title, .nextPrayer .dsJumuah {
+                    color: " . $highlight ."!important" ."
+                }
+                .d-masjid-e-usman  .left-main-col-sun-times h4, .left-main-col-sun-times p {
+                    color: " . $highlight ."!important" ."
+                }
+                ";
         }
 
         $digitalScreenRed = get_option('digitalScreenRed');
