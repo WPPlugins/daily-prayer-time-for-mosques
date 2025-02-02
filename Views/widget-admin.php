@@ -52,7 +52,7 @@ if (isset($_POST['submit']) && check_admin_referer( 'csvUpload' )) {
         delete_option('asr-method');
     } else {
         echo "<p class='ui-state-error dptCenter'><b>Invalid csv file ?</b>";
-        echo "</br>Found: <i>(". esc_html($csvProcessor->getFileType()) .")</i></p>";
+        echo "</br>Found: <i>(". $csvProcessor->getFileType() .")</i></p>";
     }
 }
 
@@ -85,7 +85,6 @@ if (! empty($_POST['hijriSettings']) && check_admin_referer( 'hijriSettings' )) 
 
 if (! empty($_POST['adhanSettings']) && check_admin_referer( 'adhanSettings' )) {
     $data = [
-        'activateBeep' => sanitize_text_field($_POST['activateBeep'] ?? ''),
         'activateAdhan' => sanitize_text_field($_POST['activateAdhan'] ?? ''),
         'fajrAdhanUrl' => sanitize_text_field($_POST['fajrAdhanUrl']),
         'otherAdhanUrl' => sanitize_text_field($_POST['otherAdhanUrl']),
@@ -107,7 +106,6 @@ if (! empty($_POST['otherSettings']) && check_admin_referer( 'otherSettings' )) 
         'asrSelect' => sanitize_text_field($_POST['asrSelect']),
         'jamah_changes' => sanitize_text_field($_POST['jamah_changes']),
         'zawal' => sanitize_text_field($_POST['zawal']),
-        'ishraq' => sanitize_text_field($_POST['ishraq']),
         'tomorrow_time' => sanitize_text_field($_POST['tomorrow_time'] ?? ''),
     ];
     $otherProcessor = new DPTOtherProcessor($data);
@@ -128,7 +126,6 @@ if (! empty($_POST['themeSettings']) && check_admin_referer( 'themeSettings' )) 
         'evenRow' => sanitize_text_field($_POST['evenRow']),
         'fontColor' => sanitize_text_field($_POST['fontColor']),
         'highlight' => sanitize_text_field($_POST['highlight']),
-        'highlightFont' => sanitize_text_field($_POST['highlightFont']),
         'notificationBackground' => sanitize_text_field($_POST['notificationBackground']),
         'notificationFont' => sanitize_text_field($_POST['notificationFont']),
         'prayerName' => sanitize_text_field($_POST['prayerName']),
@@ -136,9 +133,7 @@ if (! empty($_POST['themeSettings']) && check_admin_referer( 'themeSettings' )) 
         'digitalScreenRed' => sanitize_text_field($_POST['digitalScreenRed']),
         'digitalScreenLightRed' => sanitize_text_field($_POST['digitalScreenLightRed']),
         'digitalScreenGreen' => sanitize_text_field($_POST['digitalScreenGreen']),
-        'digitalScreenGreenFont' => sanitize_text_field($_POST['digitalScreenGreenFont']),
         'digitalScreenPrayerName' => sanitize_text_field($_POST['digitalScreenPrayerName']),
-        'digitalScreenSlideBg' => sanitize_text_field($_POST['digitalScreenSlideBg'] ?? ''),
     ];
     $themeSettings = new ThemeSettingsProcessor($data);
     $themeSettings->process();
@@ -151,22 +146,37 @@ if (! empty($_POST['digitalScreen']) && check_admin_referer( 'digitalScreen' )) 
         'ds-scroll-speed' => sanitize_text_field($_POST['ds-scroll-speed']),
         'ds-blink-text' => sanitize_text_field($_POST['ds-blink-text']),
         'ds-fading-msg' => sanitize_text_field($_POST['ds-fading-msg']),
-        'ds-additional-css' => trim($_POST['ds-additional-css'] ?? ''),
+        'ds-additional-css' => sanitize_text_field($_POST['ds-additional-css']),
         'template-chbox' => sanitize_text_field($_POST['template-chbox'] ?? ''),
         'quran-chbox' => sanitize_text_field($_POST['quran-chbox'] ?? ''),
         'slider-chbox' => sanitize_text_field($_POST['slider-chbox'] ?? ''),
         'nextPrayerSlide' => sanitize_text_field($_POST['nextPrayerSlide']),
-        'ds-template' => sanitize_text_field($_POST['ds-template-hidden'] ?? $_POST['ds-template'] ?? ''),
+        'ds-template' => sanitize_text_field($_POST['ds-template'] ?? ''),
         'transitionEffect' => sanitize_text_field($_POST['transitionEffect'] ?? ''),
         'transitionSpeed' => sanitize_text_field($_POST['transitionSpeed']),
+        'slider1' => sanitize_text_field($_POST['slider1']),
+        'slider1Url' => sanitize_text_field($_POST['slider1Url']),
+        'slider2' => sanitize_text_field($_POST['slider2']),
+        'slider2Url' => sanitize_text_field($_POST['slider2Url']),
+        'slider3' => sanitize_text_field($_POST['slider3']),
+        'slider3Url' => sanitize_text_field($_POST['slider3Url']),
+        'slider4' => sanitize_text_field($_POST['slider4']),
+        'slider4Url' => sanitize_text_field($_POST['slider4Url']),
+        'slider5' => sanitize_text_field($_POST['slider5']),
+        'slider5Url' => sanitize_text_field($_POST['slider5Url']),
+        'slider6' => sanitize_text_field($_POST['slider6']),
+        'slider6Url' => sanitize_text_field($_POST['slider6Url']),
+        'slider7' => sanitize_text_field($_POST['slider7']),
+        'slider7Url' => sanitize_text_field($_POST['slider7Url']),
+        'slider8' => sanitize_text_field($_POST['slider8']),
+        'slider8Url' => sanitize_text_field($_POST['slider8Url']),
+        'slider9' => sanitize_text_field($_POST['slider9']),
+        'slider9Url' => sanitize_text_field($_POST['slider9Url']),
+        'slider10' => sanitize_text_field($_POST['slider10']),
+        'slider10Url' => sanitize_text_field($_POST['slider10Url']),
+        'slider11' => sanitize_text_field($_POST['slider11']),
+        'slider11Url' => sanitize_text_field($_POST['slider11Url']),
     ];
-    for ($i = 1; $i <= 13; $i++) {
-        $data["slider$i"] = sanitize_text_field(wp_unslash($_POST["slider$i"] ?? ''));
-        $data["slider{$i}Url"] = esc_url_raw(wp_unslash($_POST["slider{$i}Url"] ?? ''));
-        $data["slider{$i}Days"] = isset($_POST["slider{$i}Days"])
-            ? (array) wp_unslash($_POST["slider{$i}Days"])
-            : array();
-    }
     $themeSettings = new DPTDigitalScreenProcessor($data);
     $themeSettings->process();
 }

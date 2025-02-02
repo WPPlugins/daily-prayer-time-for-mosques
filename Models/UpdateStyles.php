@@ -4,303 +4,187 @@ class UpdateStyles
     /** @var string */
     private $handle;
 
-    /** @var array */
-    private $options;
-
-    public function __construct($handle)
+    function __construct($handle)
     {
         $this->handle = $handle;
-        $this->loadOptions();
+
         $this->setScript();
         $this->setStyles();
     }
 
-    private function loadOptions()
-    {
-        $this->options = [
-            'tableBackground' => get_option('tableBackground'),
-            'tableHeading' => get_option('tableHeading'),
-            'tableHeadingFont' => get_option('tableHeadingFont'),
-            'notificationBackground' => get_option('notificationBackground'),
-            'notificationFont' => get_option('notificationFont'),
-            'evenRow' => get_option('evenRow'),
-            'fontColor' => get_option('fontColor'),
-            'prayerName' => get_option('prayerName'),
-            'prayerNameFont' => get_option('prayerNameFont'),
-            'highlight' => get_option('highlight') ?? 'red',
-            'highlightFont' => get_option('highlightFont') ?? 'white',
-            'digitalScreenRed' => get_option('digitalScreenRed'),
-            'digitalScreenLightRed' => get_option('digitalScreenLightRed'),
-            'digitalScreenGreen' => get_option('digitalScreenGreen'),
-            'digitalScreenGreenFont' => get_option('digitalScreenGreenFont') ?? 'white',
-            'digitalScreenPrayerName' => get_option('digitalScreenPrayerName'),
-            'digitalScreenSlideBg' => get_option('digitalScreenSlideBg')
-        ];
-    }
-
     private function setScript()
     {
-        add_action('admin_enqueue_scripts', [$this, 'enqueueColorPicker']);
-    }
+        add_action( 'admin_enqueue_scripts', 'dpt_add_color_picker' );
+        function dpt_add_color_picker( $hook ) {
 
-    public function enqueueColorPicker()
-    {
-        if (!is_admin()) {
-            return;
+            if( is_admin() ) {
+
+                // Add the color picker css file
+                wp_enqueue_style( 'wp-color-picker' );
+
+                // Include our custom jQuery file with WordPress Color Picker dependency
+                wp_enqueue_script(
+                    'custom-script-handle',
+                    plugins_url( '/../Assets/js/wp-color-picker.js', __FILE__ ),
+                    array( 'wp-color-picker' ),
+                    '4.0.0'
+                );
+            }
         }
-
-        wp_enqueue_style('wp-color-picker');
-        wp_enqueue_script(
-            'custom-script-handle',
-            plugins_url('/../Assets/js/wp-color-picker.js', __FILE__),
-            ['wp-color-picker'],
-            '4.0.0'
-        );
     }
 
     private function setStyles()
     {
         $css = '';
-        $css .= $this->getTableBackgroundStyles();
-        $css .= $this->getTableHeadingStyles();
-        $css .= $this->getNotificationStyles();
-        $css .= $this->getPrayerNameStyles();
-        $css .= $this->getHighlightStyles();
-        $css .= $this->getDigitalScreenStyles();
-
-        wp_add_inline_style($this->handle, $this->minifyCss($css));
-    }
-
-    private function getTableBackgroundStyles()
-    {
-        if (empty($this->options['tableBackground'])) {
-            return '';
-        }
-
-        $color = $this->options['tableBackground'];
-
-        return "
-            .x-board-modern #time-table-section,
-            .x-board-modern .date-english-arabic,
-            .x-board-my-masjid .prayer-table-section,
-            .x-board-my-masjid .next-banner {
-                background: {$color} !important
-            }
-            .green,
-            .x-board-modern .mosque-name h2,
-            .x-board-modern .clock,
-            .x-board-my-masjid .highlight-text {
-                color: {$color}
-            }
-            .dpt-horizontal-wrapper.customStyles {
-                background-color: {$color} !important
-            }
-        ";
-    }
-
-    private function getTableHeadingStyles()
-    {
-        if (empty($this->options['tableHeading'])) {
-            return '';
-        }
-
-        return "
-            table.customStyles th.tableHeading {
-                background: {$this->options['tableHeading']};
-                color: {$this->options['tableHeadingFont']}
-            }
-        ";
-    }
-
-    private function getNotificationStyles()
-    {
-        $styles = '';
-
-        if (!empty($this->options['notificationBackground'])) {
-            $styles .= "
-                table.customStyles th.notificationBackground,
-                .notificationBackground {
-                    background: {$this->options['notificationBackground']};
-                    color: {$this->options['notificationFont']}
+        $tableBackground = get_option('tableBackground');
+        if (! empty($tableBackground)) {
+            $css = "        
+                .x-board-modern #time-table-section {
+                    background-color: $tableBackground 
                 }
-            ";
-        }
-
-        if (!empty($this->options['notificationFont'])) {
-            $styles .= "
-                table.customStyles th.notificationFont,
-                .notificationFont {
-                    color: {$this->options['notificationFont']}
+                .x-board-modern .date-english-arabic {
+                    background-color: $tableBackground 
                 }
-            ";
+                .green {
+                    color: $tableBackground 
+                }
+                .x-board-modern .mosque-name h2 {
+                    color: $tableBackground 
+                }
+                .x-board-modern .clock {
+                    color: $tableBackground 
+                }
+                ";
         }
 
-        if (!empty($this->options['evenRow'])) {
-            $styles .= "
+        $tableHeading = get_option('tableHeading');
+        if (! empty($tableHeading)) {
+            $css .= "
+                table.customStyles th.tableHeading{
+                    background:" . get_option('tableHeading') . ";" .
+                    "color:" . get_option( 'tableHeadingFont' )
+                ."}";
+        }
+
+        $notificationBackground = get_option('notificationBackground');
+        if (! empty($notificationBackground)) {
+            $css .= "
+                table.customStyles th.notificationBackground{
+                    background:" . get_option('notificationBackground') . ";" .
+                    "color: " . get_option( 'notificationFont' )
+                ."}" .
+                ".notificationBackground{
+                    background:" . get_option('notificationBackground') . ";" .
+                    "color: " . get_option( 'notificationFont' ) ."}";
+        }
+
+        $notificationFont = get_option('notificationFont');
+        if (! empty($notificationFont)) {
+            $css .= "
+                table.customStyles th.notificationFont{ " .            
+                    "color: " . get_option( 'notificationFont' )
+                ."}" .
+                ".notificationFont{ " .
+                    "color: " . get_option( 'notificationFont' ) ."}";
+        }
+
+        $evenRow = get_option('evenRow');
+        if (! empty($evenRow)) {
+            $css .= "
                 table.customStyles tr:nth-child(even) {
-                    background: {$this->options['evenRow']}
-                }
-            ";
+                    background:" . get_option('evenRow')
+                ."}";
         }
 
-        if (!empty($this->options['fontColor'])) {
-            $styles .= "
+        $fontColor = get_option('fontColor');
+        if (! empty($fontColor)) {
+            $css .= "
                 table.customStyles {
-                    color: {$this->options['fontColor']}
-                }
-            ";
+                    color:" . get_option('fontColor')
+                ."}
+                
+                ";
         }
 
-        return $styles;
-    }
-
-    private function getPrayerNameStyles()
-    {
-        $styles = '';
-
-        if (!empty($this->options['prayerName'])) {
-            $styles .= "
-                table.customStyles th.prayerName {
-                    background: {$this->options['prayerName']}
-                }
-            ";
+        $prayerName = get_option('prayerName');
+        if (! empty($prayerName)) {
+            $css .= "
+                table.customStyles th.prayerName{
+                    background:" . get_option('prayerName')  . 
+                "}";
         }
 
-        if (!empty($this->options['prayerNameFont'])) {
-            $styles .= "
-                table.customStyles th.prayerName {
-                    color: {$this->options['prayerNameFont']}
-                }
-                .x-board-modern #time-table-section h4 {
-                    color: {$this->options['prayerNameFont']}
-                }
-            ";
+        $prayerNameFont = get_option('prayerNameFont');
+        if (! empty($prayerNameFont)) {
+            $css .= "
+                table.customStyles th.prayerName{
+                    color: " . get_option( 'prayerNameFont' )
+                ."}
+
+                .x-board-modern #time-table-section h4{
+                    color: " . get_option( 'prayerNameFont' ) .
+                "}";
         }
 
-        return $styles;
-    }
-
-    private function getHighlightStyles()
-    {
-        $styles = '';
-    
-        if (!empty($this->options['highlight'])) {
-            $highlightBackground = $this->options['highlight'];
-            
-            $styles .= "
-                :root {
-                    --dpt-highlight: {$highlightBackground} !important;
-                }
-                table.customStyles tr.highlight, th.highlight, td.highlight {
-                    background: {$highlightBackground} !important;
-                }
-            ";
-        }
-    
-        if (!empty($this->options['highlightFont'])) {
-            $highlightFont = $this->options['highlightFont'];
-            $styles .= "
-                :root {
-                    --dpt-highlight-font: {$highlightFont} !important;
-                }
-                table.customStyles tr.highlight, th.highlight, td.highlight {
-                    color: {$highlightFont} !important;
-                }
-                div.dptScNextPrayer {
-                    color: {$highlightFont};
-                }
-            ";
-        }
-    
-        return $styles;
-    }
-
-    private function getDigitalScreenStyles()
-    {
-        $styles = '';
-
-        if (!empty($this->options['digitalScreenRed'])) {
-            $styles .= "
-                .x-board .bg-red {
-                    background: {$this->options['digitalScreenRed']} !important
-                }
-            ";
-        }
-
-        if (!empty($this->options['digitalScreenLightRed'])) {
-            $styles .= "
-                .x-board .l-red {
-                    background: {$this->options['digitalScreenLightRed']} !important
-                }
-            ";
-        }
-
-        if (!empty($this->options['digitalScreenGreen'])) {
-            $nextPrayerRowBg = $this->options['digitalScreenGreen'];
-            $styles .= "
-                #dsPrayerTimetable tr.nextPrayer td,
-                .x-board tr.nextPrayer td {
-                    background: {$nextPrayerRowBg} !important;
-                }
-            ";
-        }
-        
-        if (!empty($this->options['digitalScreenSlideBg'])) {
-            $slideBg = $this->options['digitalScreenSlideBg'];
-            $styles .= "
-                .x-board .bg-green {
-                    background-color: {$slideBg} !important
-                }
-                .x-board .nextPrayer .title,
-                .dpt-wrapper-container .prayer-time.highlight {
-                    background-color: {$slideBg} !important;
-                }
-            ";
-        }
-        
-        if (!empty($this->options['digitalScreenGreenFont'])) {
-            $nextPrayerFont = $this->options['digitalScreenGreenFont'];
-            $styles .= "
-                .x-board .bg-green td,
-                .x-board .bg-green div,
-                .x-board .bg-green h2,
-                .x-board .bg-green h3,
-                .x-board .bg-green h4 {
-                    color: {$nextPrayerFont} !important;
-                }
-                .x-board span.nextPrayer {
+        $highlight = get_option('highlight');
+        if (! empty($highlight)) {
+            $css .= "
+                table.customStyles tr.highlight, th.highlight, td.highlight{
                     font-weight: bold;
-                    color: {$nextPrayerFont};
+                    background:" . $highlight ."!important"
+                ."}
+                span.nextPrayer{
+                    font-weight: bold;
+                    color:" . $highlight  ."
                 }
-                .x-board tr.nextPrayer td {
-                    color: {$nextPrayerFont} !important;
+                .x-board tr.nextPrayer td{
+                    background-color: " . $highlight ."!important" ."
                 }
-                .quranVerse {
-                    color: {$nextPrayerFont};
+
+                .x-board-modern h4.nextPrayer, p.nextPrayer {
+                    color: " . $highlight ."!important" ."
                 }
-                div.dptScNextPrayer {
-                    color: {$nextPrayerFont};
+
+                .d-masjid-e-usman  .nextPrayer h3, .nextPrayer .title, .nextPrayer .dsJumuah {
+                    color: " . $highlight ."!important" ."
                 }
-            ";
-        }
-    
-        if (!empty($this->options['digitalScreenPrayerName'])) {
-            $styles .= "
-                .x-board td.prayerName {
-                    background: {$this->options['digitalScreenPrayerName']} !important
+                .d-masjid-e-usman  .left-main-col-sun-times h4, .left-main-col-sun-times p {
+                    color: " . $highlight ."!important" ."
                 }
-            ";
+                ";
         }
 
-        return $styles;
-    }
+        $digitalScreenRed = get_option('digitalScreenRed');
+        if (! empty($digitalScreenRed)) {
+            $css .= "
+            .x-board .bg-red {
+                    background:" . get_option('digitalScreenRed') ."!important"
+                ."}";
+        }
 
-    private function minifyCss($css)
-    {
-        // Remove comments
-        $css = preg_replace('!/\*[^*]*\*+([^/][^*]*\*+)*/!', '', $css);
-        // Remove space after colons and unnecessary whitespace
-        $css = str_replace([': ', "\r\n", "\r", "\n", "\t", '  ', '    '], [':', ' '], $css);
-        return trim($css);
+        $digitalScreenLightRed = get_option('digitalScreenLightRed');
+        if (! empty($digitalScreenLightRed)) {
+            $css .= "
+            .x-board .l-red {
+                    background:" . get_option('digitalScreenLightRed') ."!important"
+                ."}";
+        }
+
+        $digitalScreenGreen = get_option('digitalScreenGreen');
+        if (! empty($digitalScreenGreen)) {
+            $css .= "
+            .x-board .bg-green {
+                    background:" . get_option('digitalScreenGreen') ."!important"
+                ."}";
+        }
+
+        $digitalScreenPrayerName = get_option('digitalScreenPrayerName');
+        if (! empty($digitalScreenPrayerName)) {
+            $css .= "
+            .x-board td.prayerName {
+                    background:" . get_option('digitalScreenPrayerName') ."!important"
+                ."}";
+        }
+        wp_add_inline_style( $this->handle, $css );
     }
 }

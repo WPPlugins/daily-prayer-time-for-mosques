@@ -71,9 +71,7 @@
   
   next_prayer: {
     prayerName: "isha",
-    timeLeft: 11,
-    iqamahTime: "22:45:00",
-    azanTime: "17:59:00"
+    timeLeft: 11
   }
 }
 </pre>

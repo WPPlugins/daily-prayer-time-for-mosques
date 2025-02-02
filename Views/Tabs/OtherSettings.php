@@ -13,7 +13,7 @@
                     </tr>
                     <tr>
                         <td>Screen Timeout during Khutbah</td>
-                        <td colspan="3"><input style="width: 50px;" type="text" class="jumuah" name="khutbahDim" size="10" value='<?php echo  get_option("khutbahDim") ?>'> mins</td>
+                        <td colspan="3"><input style="width: 50px;" type="text" class="jumuah" name="khutbahDim" size="10" value='<?php echo  get_option("khutbahDim") ?>'></td>
                     </tr>
                     <tr>
                         <td>Set Asr start time for monthly calendar</td>
@@ -40,13 +40,6 @@
                         <td>Display Zawal:</td>
                         <td colspan="3">
                             <input data-toggle="tooltip" title="set minutes to subtract from Zuhr start time" type="number" name="zawal" min="0" max="59" placeholder="0" value="<?php echo esc_attr(get_option('zawal'))?>">
-                            <i>'0' = disabled</i>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>Ishraq (mins after sunrise):</td>
-                        <td colspan="3">
-                            <input data-toggle="tooltip" title="set minutes after sunrise for Ishraq" type="number" name="ishraq" min="0" max="60" placeholder="15" value="<?php echo esc_attr(get_option('ishraq'))?>">
                             <i>'0' = disabled</i>
                         </td>
                     </tr>                 

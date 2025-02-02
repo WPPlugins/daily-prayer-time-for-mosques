@@ -1,6 +1,5 @@
 @import "eict.css";
 @import "usman/style.css";
-@import "my-masjid.css";
 
 pt/*Default styling*/
 -body {
@@ -147,236 +146,6 @@ table.dptTimetable tr:hover {
 table.dptTimetable th.highlight, tr.highlight, td.highlight {
     background-color: #F5FF92;
     font-weight: bold;
-}
-
-/* Horizontal timetable: compact summary and readable prayer grid. */
-.dpt-horizontal-shell,
-.dpt-vertical-shell {
-    width: 100%;
-    max-width: 1200px;
-    margin: 16px auto;
-    overflow: hidden;
-    border: 1px solid #dce8e4;
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 0 12px 36px rgba(22, 58, 52, 0.08);
-    color: #1b3430;
-    font-family: inherit;
-}
-.dpt-vertical-shell {
-    max-width: 760px;
-}
-.dpt-horizontal-overview {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    min-height: 104px;
-    padding: 18px 26px;
-    background: linear-gradient(110deg, #f5faf8, #e9f3ef);
-    border-bottom: 1px solid #dce8e4;
-}
-.dpt-horizontal-date {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-.dpt-horizontal-kicker {
-    color: #37675d;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .12em;
-    line-height: 1.3;
-    text-transform: uppercase;
-}
-.dpt-horizontal-date-main {
-    color: #173e36;
-    font-size: clamp(18px, 2vw, 24px);
-    font-weight: 700;
-    line-height: 1.2;
-}
-.dpt-horizontal-hijri {
-    color: #5f746e;
-    font-size: 13px;
-    font-weight: 500;
-}
-.dpt-horizontal-next {
-    flex: 0 1 auto;
-    min-width: 0;
-}
-.dpt-horizontal-next .dptScNextPrayer {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 8px 13px;
-    font-weight: 600;
-    text-transform: none;
-}
-.dpt-horizontal-next .nextPrayer {
-    color: #37675d;
-    font-size: 14px;
-    line-height: 1.25;
-}
-.dpt-horizontal-next h2.dptScTime {
-    display: block;
-    margin: 0;
-    padding: 0;
-    color: #173e36;
-    font-size: clamp(20px, 2.2vw, 28px);
-    font-weight: 750;
-    line-height: 1.15;
-    white-space: nowrap;
-}
-.dpt-horizontal-next .timeLeftCountDown {
-    display: inline-flex;
-    align-items: center;
-    min-height: 30px;
-    padding: 4px 11px;
-    border-radius: 999px;
-    background: #dceee4;
-    color: #176140;
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-.dpt-horizontal-table-scroll {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-table.dptTimetable.dpt-horizontal-table {
-    width: 100%;
-    min-width: 680px;
-    margin: 0;
-    border: 0;
-    border-collapse: separate;
-    border-spacing: 0;
-    table-layout: fixed;
-    font-size: 15px;
-    line-height: 1.3;
-}
-table.dptTimetable.dpt-horizontal-table tr,
-table.dptTimetable.dpt-horizontal-table th,
-table.dptTimetable.dpt-horizontal-table td {
-    width: auto;
-    border: 0;
-    white-space: nowrap;
-}
-table.dptTimetable.dpt-horizontal-table th,
-table.dptTimetable.dpt-horizontal-table td {
-    padding: 15px 12px;
-    text-align: center;
-    vertical-align: middle;
-    border-bottom: 1px solid #e8efec;
-}
-table.dptTimetable.dpt-horizontal-table th:first-child {
-    width: 112px;
-    text-align: left;
-    padding-left: 22px;
-}
-:where(.dpt-horizontal-shell) table.customStyles th.tableHeading {
-    background: #eaf3ef;
-    color: #284e45;
-}
-table.dptTimetable.dpt-horizontal-table .dpt-horizontal-names th {
-    font-size: 14px;
-    font-weight: 700;
-}
-table.dptTimetable.dpt-horizontal-table .dpt-horizontal-begins td {
-    color: #4c625b;
-    font-weight: 500;
-}
-table.dptTimetable.dpt-horizontal-table .dpt-horizontal-iqamah td {
-    font-weight: 750;
-}
-table.dptTimetable.dpt-horizontal-table tr:last-child th,
-table.dptTimetable.dpt-horizontal-table tr:last-child td {
-    border-bottom: 0;
-}
-
-/* Vertical timetable uses the same compact summary with a roomier prayer list. */
-table.dptTimetable.dpt-vertical-table {
-    width: 100%;
-    margin: 0;
-    border: 0;
-    border-collapse: separate;
-    border-spacing: 0;
-    table-layout: fixed;
-    color: #1b3430;
-    font-size: 16px;
-    line-height: 1.3;
-}
-table.dptTimetable.dpt-vertical-table tr,
-table.dptTimetable.dpt-vertical-table th,
-table.dptTimetable.dpt-vertical-table td {
-    width: auto;
-    border: 0;
-}
-table.dptTimetable.dpt-vertical-table th,
-table.dptTimetable.dpt-vertical-table td {
-    padding: 15px 22px;
-    border-bottom: 1px solid #e8efec;
-    vertical-align: middle;
-}
-table.dptTimetable.dpt-vertical-table th:first-child {
-    width: 34%;
-    text-align: left;
-}
-table.dptTimetable.dpt-vertical-table td {
-    text-align: center;
-    white-space: nowrap;
-}
-:where(.dpt-vertical-shell) table.customStyles th.tableHeading {
-    background: #eaf3ef;
-    color: #284e45;
-}
-table.dptTimetable.dpt-vertical-table .dpt-vertical-headings th {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: .04em;
-    text-align: center;
-}
-table.dptTimetable.dpt-vertical-table .dpt-vertical-headings th:first-child {
-    text-align: left;
-}
-table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row th {
-    font-weight: 650;
-}
-table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row td.jamah {
-    font-weight: 750;
-}
-table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row th.highlight,
-table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row td.highlight {
-    background: #e2f3e8;
-    color: #174a3a;
-}
-table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row:hover {
-    background: #f5faf8;
-}
-table.dptTimetable.dpt-vertical-table tr:last-child th,
-table.dptTimetable.dpt-vertical-table tr:last-child td {
-    border-bottom: 0;
-}
-
-@media (max-width: 700px) {
-    .dpt-horizontal-shell,
-    .dpt-vertical-shell { border-radius: 12px; }
-    .dpt-horizontal-overview {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 13px;
-        min-height: 0;
-        padding: 17px 18px;
-    }
-    .dpt-horizontal-next .dptScNextPrayer { justify-content: flex-start; }
-    table.dptTimetable.dpt-horizontal-table { min-width: 650px; font-size: 14px; }
-    table.dptTimetable.dpt-horizontal-table th,
-    table.dptTimetable.dpt-horizontal-table td { padding: 12px 10px; }
-    table.dptTimetable.dpt-vertical-table { font-size: 14px; }
-    table.dptTimetable.dpt-vertical-table th,
-    table.dptTimetable.dpt-vertical-table td { padding: 12px 10px; }
 }
 
 /*No Border styling*/
@@ -538,7 +307,9 @@ h3.printSiteName {
     margin-bottom: 0px;
     text-align: center;
 }
-
+span.nextPrayer {
+    color: red;
+}
 div.dptScNextPrayer {
     font-weight: bold;
     text-transform: uppercase;
@@ -552,15 +323,11 @@ span.green h2.dptScTime {
 }
 
 h2.vertical div span h2.dptScTime {
-    margin: 1px;
+    margin: 10px;
 }
 h2#dsNextPrayer div span h2.dptScTime {
     font-size: 2em;
     font-weight: 700;
-}
-.timeLeftCountDown {
-    display: inline;
-    text-transform: lowercase;
 }
 
 .jamahChanges span{
@@ -648,12 +415,7 @@ div.quranVerse span.sura{
 .height-100vh {
     height: 100vh;
 }
-.x-board .width-100 {
-    width: 100%;
-}
-.x-board .width-25 {
-    width: 25%;
-}
+
 .x-board .height-100 {
     height: 100%;
 }
@@ -682,30 +444,12 @@ div.quranVerse span.sura{
 .x-board .middle-row {
 height: 70%;
 }
-.x-board .middle-row85 {
-    height: 85%;
-}
 .x-board td span.prayerFinished {
     opacity: 50%;
 }
 
-.x-board .dpt-ticker {
-    overflow: hidden;
-    width: 100%;
-}
-
-.x-board .dpt-ticker-track {
-    display: inline-block;
-    white-space: nowrap;
-    animation: dpt-ticker-scroll linear infinite;
-    will-change: transform;
-    transform: translateZ(0);
-    backface-visibility: hidden;
-}
-
-@keyframes dpt-ticker-scroll {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
+.x-board div.dsScroll{
+    float: left;
 }
 
 .x-board span.jamahChanges {
@@ -764,7 +508,7 @@ height: 70%;
 .x-board .date-eng{
     font-weight: bold;
     padding-left: 5px;
-    font-size: 5vh;
+    font-size: 6vh;
     text-shadow: 0 0 2px #00c6ff;
 }
 
@@ -865,8 +609,9 @@ height: 70%;
 .x-board table td span {
     font-weight: bold;
 }
-.quranVerse {
-    color: #FFF;
+
+.x-board .nextPrayer {
+    color: #fff !important;
 }
 .x-board span.nextPrayer {
     display: inline-block;
@@ -914,17 +659,19 @@ height: 70%;
 .x-board .timeLeft {
     font-size: 0.8em;
 }
+.x-board .timeLeftCountDown {
+    display: inline;
+}
+
 .x-board .blink{
     animation: blink 1s infinite;
     font-weight: bold;
     font-size: 4vh;
     line-height: 1.2;
-    will-change: opacity;
 }
 .x-board .blink-vertical{
     animation: blink 1s infinite;
     font-weight: bold;
-    will-change: opacity;
 }
 
 .x-board .blink-vertical a{
@@ -938,24 +685,17 @@ height: 70%;
 .x-board div.sehri  {
     float: left;
     padding: 0px 30px 0px 30px;
-    font-size: 4vh;
+    font-size: 3vh;
     background: red;
-    color: #def;
     font-weight: 800;
 }
 
 .x-board div.iftar  {
     padding: 0px 30px 0px 30px;
-    font-size: 4vh;
+    font-size: 3vh;
     background: red;
-    color: #def;
-
     font-weight: 800;
     text-align: right;
-}
-
-.x-board div.sehri-vertical, .x-board div.iftar-vertical  {
-    font-size: 2vh;
 }
 
 div.jamahChanges-horizontal span{
@@ -969,7 +709,7 @@ div.jamahChanges-vertical span{
     padding-bottom: 10px;
 }
 
-div.scrolling-vertical > marquee > div > span {
+h3.scrolling-vertical > marquee > div > span {
     font-size: 3vh;
     word-spacing: 10px;
     padding-bottom: 10px;
@@ -977,7 +717,7 @@ div.scrolling-vertical > marquee > div > span {
 
 .x-time-change{
     word-spacing: 10px;
-
+    color: #ffffff;
     padding-left: 10px;
     padding-right: 10px;
 }
@@ -1056,7 +796,6 @@ inspired from https://codepen.io/Rowno/pen/Afykb
 .carousel-fade .carousel-inner .item {
     opacity: 0;
     transition-property: opacity;
-    will-change: opacity;
 }
 
 .carousel-fade .carousel-inner .active {
@@ -1147,7 +886,6 @@ ul.clock li#sec {
     position: relative;
     -moz-animation: mymove 1s ease infinite;
     -webkit-animation: mymove 1s ease infinite;
-    will-change: opacity;
 }
 
 /* Simple Animation */

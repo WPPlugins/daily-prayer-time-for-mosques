@@ -6,18 +6,12 @@ class DailyTimetablePrinter extends TimetablePrinter
 {
     /** @var DPTHelper */
     protected $dptHelper;
-    private $modernLayout = false;
 
     public function __construct()
     {
         parent::__construct();
         $this->localPrayerNames = $this->getLocalPrayerNames(false, true);
         $this->dptHelper = new DPTHelper();
-    }
-
-    public function setModernLayout($modern)
-    {
-        $this->modernLayout = (bool) $modern;
     }
 
     public function horizontalTimeDiv($row)
@@ -36,43 +30,26 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printHorizontalTableTop( $row );
 
         $table .= '
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-names"' : '') . '>
-                <th class="tableHeading prayerName"' . ($this->modernLayout ? ' scope="col"' : '') . '>' . $this->localHeaders['prayer'] . '</th>'
+            <tr>
+                <th class="tableHeading prayerName">' . $this->localHeaders['prayer'] . '</th>'
                   . $this->printTableHeading($row) .
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-begins"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="row"' : '') . '>' .$this->localHeaders['begins']. '</th>'
+            <tr>
+                <th class="tableHeading">' .$this->localHeaders['begins']. '</th>'
                   .$this->printAzanTime($row).
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-iqamah"' : '') . '><th class="tableHeading"' . ($this->modernLayout ? ' scope="row"' : '') . '>' .$this->localHeaders['iqamah']. '</th>'
+            <tr><th class="tableHeading">' .$this->localHeaders['iqamah']. '</th>'
                   .$this->printJamahTime($row, false).
             '</tr>';
 
-            $nextPrayer = $this->getNextPrayer( $row );
-
-        // Determine whether to show Jumuah row: only when jumuah times are configured
-        // and current time is before the last configured Jumuah time (on Fridays).
-        $jumuahOptions = array_filter([ get_option('jumuah1'), get_option('jumuah2'), get_option('jumuah3') ]);
-        $showJumuah = !empty($row['showJumuah']);
-        $isFriday = $this->todayIsFriday();
-        if (! $showJumuah && ! empty($jumuahOptions) && $isFriday) {
-            $nowTs = strtotime( user_current_time('H:i') );
-            $lastJumuahTs = max( array_map('strtotime', $jumuahOptions) );
-            if ($nowTs < $lastJumuahTs) {
-                $showJumuah = true;
-            }
-        }
-
-        $shouldHighlightJumuah = ($nextPrayer == 'jumuah') || ($isFriday && $showJumuah);
-        if ( $shouldHighlightJumuah || $showJumuah ) {
-            $jumuahClass = $shouldHighlightJumuah ? 'highlight' : '';
-            $table .= '<tr class="' . $jumuahClass . '">
+        if ( get_option('jumuah1') && ! $this->todayIsFriday() ) {
+            $table .= '<tr>
                             <th class="tableHeading">' . stripslashes($this->getLocalHeaders()['jumuah']) . '</th>
                             <td colspan="6" class="jamah">' . $this->getJumuahTimesArray() . '</td>
                         </tr>';
         }
 
-        $table .= $this->modernLayout ? '</table></div></div>' : '</table>';
+        $table .= '</table>';
 
         return $table;
     }
@@ -82,14 +59,14 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printHorizontalTableTop( $row );
 
         $table .= '
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-names"' : '') . '><th' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>'
+            <tr><th>' .$this->localHeaders['prayer']. '</th>'
                   . $this->printTableHeading($row) .
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-iqamah"' : '') . '>
-                <th' . ($this->modernLayout ? ' scope="row"' : '') . '>'.$this->localHeaders['iqamah'].'</th>'
+            <tr>
+                <th>'.$this->localHeaders['iqamah'].'</th>'
                   .$this->printJamahTime($row).
             '</tr>
-        </table>' . ($this->modernLayout ? '</div></div>' : '');
+        </table>';
 
         return $table;
     }
@@ -104,14 +81,14 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printHorizontalTableTop( $row, true );
 
         $table .=   '
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-names"' : '') . '><th' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>'
+            <tr><th>' .$this->localHeaders['prayer']. '</th>'
                     . $this->printTableHeading($row) .
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-begins"' : '') . '>
-                <th' . ($this->modernLayout ? ' scope="row"' : '') . '>'.$this->localHeaders['begins'].'</th>'
+            <tr>
+                <th>'.$this->localHeaders['begins'].'</th>'
                     .$this->printAzanTime($row).
             '</tr>
-        </table>' . ($this->modernLayout ? '</div></div>' : '');
+        </table>';
 
         return $table;
     }
@@ -125,13 +102,13 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printVerticalTableTop( $row , true);
 
         $table .=
-            '<tr' . ($this->modernLayout ? ' class="dpt-vertical-headings"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['begins']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['iqamah']. '</th>
+            '<tr>
+                <th class="tableHeading">' .$this->localHeaders['prayer']. '</th>
+                <th class="tableHeading">' .$this->localHeaders['begins']. '</th>
+                <th class="tableHeading">' .$this->localHeaders['iqamah']. '</th>
             </tr>'
             . $this->printVerticalRow( $row, 'both' ) .
-            '</table>' . ($this->modernLayout ? '</div>' : '');
+            '</table>';
 
         return $table;
     }
@@ -145,12 +122,12 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printVerticalTableTop( $row );
 
         $table .=
-            '<tr' . ($this->modernLayout ? ' class="dpt-vertical-headings"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['iqamah']. '</th>
+            '<tr>
+                <th class="tableHeading">' .$this->localHeaders['prayer']. '</th>
+                <th class="tableHeading">' .$this->localHeaders['iqamah']. '</th>
             </tr>'
             .$this->printVerticalRow( $row, 'iqamah' ) .
-            '</table>' . ($this->modernLayout ? '</div>' : '');
+            '</table>';
 
         return $table;
     }
@@ -164,12 +141,12 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printVerticalTableTop( $row, false, true );
 
         $table .=
-            '<tr' . ($this->modernLayout ? ' class="dpt-vertical-headings"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['begins']. '</th>
+            '<tr>
+                <th class="tableHeading">' .$this->localHeaders['prayer']. '</th>
+                <th class="tableHeading">' .$this->localHeaders['begins']. '</th>
             </tr>'
             .$this->printVerticalRow( $row, 'azan' ) .
-            '</table>' . ($this->modernLayout ? '</div>' : '');
+            '</table>';
 
         return $table;
     }
@@ -184,11 +161,10 @@ class DailyTimetablePrinter extends TimetablePrinter
     private function printHorizontalTableTop($row, $isAzanOnly=false)
     {
         $announcement = '';
-        $nextIqamah = '';
         if (! $row['hideTimeRemaining']) {
             $nextIqamah = $isAzanOnly == true ? '' : $this->getNextIqamahTime($row);
         }
-        $colspan = 8;
+        $colspan = 7;
         $ramadanTds = '<td></td>';
 
         $ramadan = '';
@@ -206,28 +182,13 @@ class DailyTimetablePrinter extends TimetablePrinter
         }
 
         $table = "";
-        $date = date_i18n(get_option('date_format'));
-        $hijriDate = $this->getHijriDate(date('d'), date('m'), date('Y'), $row);
-        $title = trim((string) $row['widgetTitle']);
-        if (!$this->modernLayout) {
-            return '<table class="customStyles dptUserStyles dptTimetable ' . $this->getTableClass() . '"> '
-                . $announcement . '<tr><th colspan="' . $colspan . '" style="text-align:center">'
-                . esc_html($title) . ' ' . esc_html($date) . ' ' . $hijriDate . '  ' . $nextIqamah
-                . '</th></tr>' . $ramadan;
-        }
         $table .=
-            '<div class="dpt-horizontal-shell alignwide">
-                <div class="dpt-horizontal-overview">
-                    <div class="dpt-horizontal-date">
-                        <span class="dpt-horizontal-kicker">' . esc_html($title !== '' ? $title : __('Prayer times', 'daily-prayer-time-for-mosques')) . '</span>
-                        <span class="dpt-horizontal-date-main">' . esc_html($date) . '</span>'
-                        . ($hijriDate ? '<span class="dpt-horizontal-hijri">' . esc_html(wp_strip_all_tags($hijriDate)) . '</span>' : '') . '
-                    </div>'
-                    . ($nextIqamah !== '' ? '<div class="dpt-horizontal-next">' . $nextIqamah . '</div>' : '') . '
-                </div>
-                <div class="dpt-horizontal-table-scroll">
-                    <table class="customStyles dptUserStyles dptTimetable dpt-horizontal-table ' . $this->getTableClass() . '" aria-label="' . esc_attr__('Daily prayer times', 'daily-prayer-time-for-mosques') . '"> '
-                    . $announcement . $ramadan;
+            '<table class="customStyles dptUserStyles dptTimetable ' .$this->getTableClass().'"> '.$announcement.'
+            <tr>
+             <th colspan="'. $colspan .'" style="text-align:center">'
+                .$row['widgetTitle']. ' ' . date_i18n( get_option( 'date_format' ) ) .' '. $this->getHijriDate(date("d"), date("m"), date("Y"),$row) .'  ' . $nextIqamah .'
+             </th>
+            </tr>'. $ramadan;
 
         return $table;
     }
@@ -254,39 +215,11 @@ class DailyTimetablePrinter extends TimetablePrinter
 
         $localPrayerNames = $this->localPrayerNames;
         
-        // Handle ishraq - merge into sunrise row, show only sunrise
-        $ishraqMins = get_option('ishraq');
-        if ($ishraqMins && $ishraqMins != '0' && isset($localPrayerNames['ishraq'])) {
-            if ($this->dptHelper->isIshraqTimeNext($row)) {
-                $localPrayerNames['sunrise'] = $localPrayerNames['ishraq'];
-            }
+        if (get_option('zawal')) {
+            $localPrayerNames = $this->toggleSunriseZawal($row, $localPrayerNames);
         }
-        if (isset($localPrayerNames['ishraq'])) {
-            unset($localPrayerNames['ishraq']);
-        }
-        
-        // Handle zawal - show zawal instead of sunrise if zawal time is next
-        if (get_option('zawal') && $this->dptHelper->isZawalTimeNext($row)) {
-            $localPrayerNames['sunrise'] = $localPrayerNames['zawal'] ?? 'Zawal';
-        }
-        
-        // Remove zawal - never show as separate prayer name
-        if (isset($localPrayerNames['zawal'])) {
-            unset($localPrayerNames['zawal']);
-        }
-        
         foreach ($localPrayerNames as $key=>$prayerName) {
-            $shouldHighlight = false;
-            if ($key == 'sunrise' && $nextPrayer == 'ishraq') {
-                $shouldHighlight = true;
-            } elseif ($key != 'sunrise' && $nextPrayer == $key) {
-                $shouldHighlight = true;
-            }
-            // On Friday, don't highlight Zuhr (Jumuah row is highlighted instead)
-            if ($this->todayIsFriday() && $key == 'zuhr') {
-                $shouldHighlight = false;
-            }
-            $class = $shouldHighlight ? 'highlight' : '';
+            $class = $nextPrayer == $key ? 'highlight' : '';
             $ths .= "<th class='tableHeading prayerName" . $this->tableClass . " ". $class."'>".$prayerName."</th>";
         }
 
@@ -295,7 +228,13 @@ class DailyTimetablePrinter extends TimetablePrinter
 
     private function toggleSunriseZawal($row, $prayerNames)
     {
+        if ($this->dptHelper->isZawalTimeNext($row)) {
+            $prayerNames['sunrise'] = $prayerNames['zawal'];
+            unset($prayerNames['zawal']);
+        } 
+
         unset($prayerNames['zawal']);
+
         return $prayerNames;
     }
 
@@ -310,31 +249,22 @@ class DailyTimetablePrinter extends TimetablePrinter
         $nextPrayer = $this->getNextPrayer( $row );
         $azanTimings = $this->getAzanTime( $row );
 
-        // Handle ishraq - merge into sunrise row (check FIRST)
-        $ishraqMins = get_option('ishraq');
-        if ($ishraqMins && $ishraqMins != '0' && $this->dptHelper->isIshraqTimeNext($row)) {
-            $azanTimings['sunrise'] = $this->dptHelper->getIshraqTime($row['sunrise']);
-        } elseif (get_option('zawal') && $this->dptHelper->isZawalTimeNext($row)) {
-            // Handle zawal - show zawal time instead of sunrise if zawal time is next
-            $azanTimings['sunrise'] = $this->dptHelper->getZawalTime($row['zuhr_begins']);
+
+        if (get_option('zawal')) {
+            if ($this->dptHelper->isZawalTimeNext($row)) {
+                $azanTimings['sunrise'] = $this->dptHelper->getZawalTime($azanTimings['zuhr']);
+            }
         }
 
         foreach ($azanTimings as $key => $azan) {
 
-            $shouldHighlight = false;
-            if ($key == 'sunrise' && $nextPrayer == 'ishraq') {
-                $shouldHighlight = true;
-            } elseif ($key != 'sunrise' && $nextPrayer == $key) {
-                $shouldHighlight = true;
+            $class = $nextPrayer == $key ? 'class=highlight' : '';
+            $rowspan = '';
+            if ($key == 'sunrise')
+            {
+                $rowspan = "rowspan='2'";
             }
-            // On Friday, don't highlight Zuhr (Jumuah row is highlighted instead)
-            if ($this->todayIsFriday() && $key == 'zuhr') {
-                $shouldHighlight = false;
-            }
-
-            $class = $shouldHighlight ? "class='highlight'" : '';
-            $rowspan = ($key == 'sunrise') ? "rowspan='2'" : '';
-            $tds .= "<td ". $rowspan ." ".$class.">".$this->getFormattedDateForPrayer( $azan, $key)."</td>";
+            $tds .= "<td ". $rowspan ." ".$class.">".$this->getFormattedDateForPrayer( $azan, $key)."</th>";
         }
 
         return $tds;
@@ -349,42 +279,22 @@ class DailyTimetablePrinter extends TimetablePrinter
     private function printJamahTime($row, $isSunrise=true)
     {
         $jamahTimes = $this->getJamahTime( $row );
-        
-        // Handle ishraq - merge into sunrise row (check FIRST)
-        $ishraqMins = get_option('ishraq');
-        if ($ishraqMins && $ishraqMins != '0' && $this->dptHelper->isIshraqTimeNext($row)) {
-            $jamahTimes['sunrise'] = $this->dptHelper->getIshraqTime($row['sunrise']);
-        } elseif (get_option('zawal') && $this->dptHelper->isZawalTimeNext($row)) {
-            // Handle zawal - show zawal time instead of sunrise if zawal time is next
-            $jamahTimes['sunrise'] = $this->dptHelper->getZawalTime($row['zuhr_begins']);
+        if (get_option('zawal')) {
+            if ($this->dptHelper->isZawalTimeNext($row)) {
+                $jamahTimes['sunrise'] = $this->dptHelper->getZawalTime($row['zuhr_begins']);
+            }
         }
-
         if (! $isSunrise) {
             unset( $jamahTimes['sunrise'] );
         }
 
         $tds = '';
         $nextPrayer =  $this->getNextPrayer( $row );
-        
-        // On Friday, only next prayer (not Zuhr) should be highlighted until Asr
-        $onFriday = $this->todayIsFriday();
-        
         foreach ($jamahTimes as $key => $azan) {
-            $shouldHighlight = false;
-            if ($key == 'sunrise' && $nextPrayer == 'ishraq') {
-                $shouldHighlight = true;
-            } elseif ($key != 'sunrise' && $nextPrayer == $key) {
-                $shouldHighlight = true;
-            }
-            // On Friday, don't highlight Zuhr (Jumuah row is highlighted instead)
-            if ($onFriday && $key == 'zuhr') {
-                $shouldHighlight = false;
-            }
-            
-            $class = $shouldHighlight ? 'class=highlight' : 'class=jamah';
-            $tds .= "<td ".$class.">".$this->getFormattedDateForPrayer( $azan, $key, true )."</td>";
+            $class = $nextPrayer == $key ? 'class=highlight' : 'class=jamah';
+            $tds .= "<td ".$class.">".$this->getFormattedDateForPrayer( $azan, $key, true )."</th>";
         }
-        
+
         return $tds;
     }
 
@@ -396,7 +306,6 @@ class DailyTimetablePrinter extends TimetablePrinter
      */
     private function printVerticalTableTop($row, $isFullTable=false, $isAzanOnly=false)
     {
-        $nextIqamah = '';
         if (! $row['hideTimeRemaining']) {
             $nextIqamah = $isAzanOnly == true ? '' : $this->getNextIqamahTime($row);
         }
@@ -425,27 +334,14 @@ class DailyTimetablePrinter extends TimetablePrinter
             $announcement = "<tr><th colspan=".$colspan." style='text-align:center' class='notificationBackground notificationFont'>".$row['announcement']. "</th></tr>";
         }
 
-        $date = date_i18n(get_option('date_format'));
-        $hijriDate = $this->getHijriDate(date('d'), date('m'), date('Y'), $row);
-        $title = trim((string) $row['widgetTitle']);
-        if (!$this->modernLayout) {
-            return '<table class="dptTimetable ' . $this->getTableClass() . ' customStyles dptUserStyles"> '
-                . $announcement . '<tr><th colspan=' . $colspan . ' style="text-align:center">'
-                . esc_html($title) . ' ' . esc_html($date) . ' ' . $hijriDate . $nextIqamah
-                . '</th></tr>' . $ramadan;
-        }
         $table .=
-            '<div class="dpt-vertical-shell">
-                <div class="dpt-horizontal-overview">
-                    <div class="dpt-horizontal-date">
-                        <span class="dpt-horizontal-kicker">' . esc_html($title !== '' ? $title : __('Prayer times', 'daily-prayer-time-for-mosques')) . '</span>
-                        <span class="dpt-horizontal-date-main">' . esc_html($date) . '</span>'
-                        . ($hijriDate ? '<span class="dpt-horizontal-hijri">' . esc_html(wp_strip_all_tags($hijriDate)) . '</span>' : '') . '
-                    </div>'
-                    . ($nextIqamah !== '' ? '<div class="dpt-horizontal-next">' . $nextIqamah . '</div>' : '') . '
-                </div>
-                <table class="dptTimetable dpt-vertical-table ' . $this->getTableClass() . ' customStyles dptUserStyles" aria-label="' . esc_attr__('Daily prayer times', 'daily-prayer-time-for-mosques') . '"> '
-                . $announcement . $ramadan;
+            '<table class="dptTimetable ' .$this->getTableClass().' customStyles dptUserStyles"> '.$announcement.'
+            <tr>
+             <th colspan='.$colspan.' style="text-align:center">'
+                .$row['widgetTitle']. ' '. date_i18n( get_option( 'date_format' ) ) .' '. $this->getHijriDate(date("d"), date("m"), date("Y"), $row).'' . $nextIqamah . '
+             </th>
+            </tr>'
+            .$ramadan;
 
         return $table;
     }
@@ -460,54 +356,27 @@ class DailyTimetablePrinter extends TimetablePrinter
     {
         $trs = '';
         $nextPrayer = $this->getNextPrayer( $row );
-        $isFriday = $this->todayIsFriday();
 
         $localPrayerNames = $this->localPrayerNames;
-        
-        // Handle ishraq - ONLY if ishraq is NEXT (not yet passed) - check FIRST
-        $ishraqMins = get_option('ishraq');
-        if ($ishraqMins && $ishraqMins != '0' && isset($localPrayerNames['ishraq'])) {
-            if ($this->dptHelper->isIshraqTimeNext($row)) {
-                $localPrayerNames['sunrise'] = $localPrayerNames['ishraq'];
-                $row['sunrise'] = $this->dptHelper->getIshraqTime($row['sunrise']);
+        if (get_option('zawal')) {
+            if ($this->dptHelper->isZawalTimeNext($row)) {
+                $localPrayerNames = $this->toggleSunriseZawal($row, $localPrayerNames);
+                $row['sunrise'] = $this->dptHelper->getZawalTime($row['zuhr_begins']);
+            } else {
+                unset($localPrayerNames['zawal']);
             }
         }
-        if (isset($localPrayerNames['ishraq'])) {
-            unset($localPrayerNames['ishraq']);
-        }
-        
-        // Handle zawal - show zawal instead of sunrise if zawal time is next (only if ishraq not next)
-        if (!$this->dptHelper->isIshraqTimeNext($row) && get_option('zawal') && $this->dptHelper->isZawalTimeNext($row)) {
-            $localPrayerNames['sunrise'] = $localPrayerNames['zawal'] ?? 'Zawal';
-            $row['sunrise'] = $this->dptHelper->getZawalTime($row['zuhr_begins']);
-        }
-        
-        // Remove zawal - never show as separate prayer name
-        if (isset($localPrayerNames['zawal'])) {
-            unset($localPrayerNames['zawal']);
-        }
-
         foreach ($localPrayerNames as $key=>$prayerName) {
             $begins =  $key != 'sunrise' ? lcfirst( $key ).'_begins' : 'sunrise';
             $jamah =  $key != 'sunrise' ? lcfirst( $key ).'_jamah' : 'sunrise';
 
-            $shouldHighlight = false;
-            if ($key == 'sunrise' && $nextPrayer == 'ishraq') {
-                $shouldHighlight = true;
-            } elseif ($key != 'sunrise' && $nextPrayer == $key) {
-                $shouldHighlight = true;
-            }
-            // On Friday, don't highlight Zuhr (Jumuah row is highlighted instead)
-            if ($isFriday && $key == 'zuhr') {
-                $shouldHighlight = false;
-            }
-            $class = $shouldHighlight ? 'highlight' : '';
-            $highlightForJamah = $shouldHighlight ? 'highlight' : '';
+            $class = $nextPrayer == $key ? 'highlight' : '';
+            $highlightForJamah = $nextPrayer == $key ? 'highlight' : '';
 
-            $trs .= '<tr' . ($this->modernLayout ? ' class="dpt-vertical-prayer-row"' : '') . '>
-                    <th class="prayerName ' .$class.'"' . ($this->modernLayout ? ' scope="row"' : '') . '>' . $prayerName . '</th>';
+            $trs .= '<tr>
+                    <th class="prayerName ' .$class.'">' . $prayerName . '</th>';
             if ( ($key == 'sunrise') && $display == 'both') {
-                $trs .= '<td colspan="2" class="' . $class . '">'.$this->getFormattedDateForPrayer($row[$jamah], $key).'</td></tr>';
+                $trs .= '<td colspan="2" class="' . $class . '">'.$this->getFormattedDateForPrayer($row[$jamah], $key).'</td>';
             } elseif ($display == 'azan') {
                 $trs .='<td class="begins '.$class.'">'.$this->getFormattedDateForPrayer($row[$begins], $key).'</td>
                 </tr>';
@@ -521,25 +390,10 @@ class DailyTimetablePrinter extends TimetablePrinter
             }
         }
 
-        // Determine whether to show Jumuah row: only when jumuah times are configured
-        // and current time is before the last configured Jumuah time (on Fridays).
-        $jumuahOptions = array_filter([ get_option('jumuah1'), get_option('jumuah2'), get_option('jumuah3') ]);
-        $showJumuah = !empty($row['showJumuah']);
-        if (! $showJumuah && ! empty($jumuahOptions) && $isFriday) {
-            $nowTs = strtotime( user_current_time('H:i') );
-            $lastJumuahTs = max( array_map('strtotime', $jumuahOptions) );
-            if ($nowTs < $lastJumuahTs) {
-                $showJumuah = true;
-            }
-        }
-
-        $shouldHighlightJumuah = ($nextPrayer == 'jumuah') || ($isFriday && $showJumuah);
-        if ($shouldHighlightJumuah || $showJumuah) {
-            $jumuahClass = $shouldHighlightJumuah ? 'highlight' : '';
-            $jumuahColspan = $display == 'both' ? 2 : 1;
+        if ( get_option('jumuah1') && ! $this->todayIsFriday() ) {
             $trs .= '<tr>
-                            <th class="prayerName ' . $jumuahClass . '" scope="row"><span>' . stripslashes($this->getLocalHeaders()['jumuah']) . '</span></th>
-                            <td colspan="' . $jumuahColspan . '" class="jamah ' . $jumuahClass . '">' . $this->getJumuahTimesArray() . '</td>
+                            <th class="prayerName"><span>' . stripslashes($this->getLocalHeaders()['jumuah']) . '</span></th>
+                            <td colspan="2" class="jamah">' . $this->getJumuahTimesArray() . '</td>
                         </tr>';
         }
 
@@ -548,6 +402,10 @@ class DailyTimetablePrinter extends TimetablePrinter
 
     private function getFormattedDateForPrayer($time, $prayerName, $isJamatTime=false)
     {
+        $jumuahTime = get_option('jumuah1');
+        if ( ($prayerName === 'zuhr' && $this->todayIsFriday()) && $isJamatTime && $jumuahTime) {
+            return $this->getJumuahTimesArray();
+        }
         return $this->formatDateForPrayer($time);
     }
 
