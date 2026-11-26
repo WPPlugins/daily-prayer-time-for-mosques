@@ -119,7 +119,6 @@ class DailyShortCode extends TimetablePrinter
     public function verticalTime($attr=array())
     {
         $this->timetablePrinter->setVertical(true);
-        $this->timetablePrinter->setModernLayout(isset($attr['layout']) && $attr['layout'] === 'modern');
 
         $row = $this->getRow($attr);
 
@@ -141,7 +140,6 @@ class DailyShortCode extends TimetablePrinter
     public function horizontalTime($attr=array())
     {
         $this->timetablePrinter->setHorizontal(true);
-        $this->timetablePrinter->setModernLayout(isset($attr['layout']) && $attr['layout'] === 'modern');
 
         $row = $this->getRow($attr);
 

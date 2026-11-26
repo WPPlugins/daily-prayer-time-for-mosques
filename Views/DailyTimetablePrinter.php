@@ -6,18 +6,12 @@ class DailyTimetablePrinter extends TimetablePrinter
 {
     /** @var DPTHelper */
     protected $dptHelper;
-    private $modernLayout = false;
 
     public function __construct()
     {
         parent::__construct();
         $this->localPrayerNames = $this->getLocalPrayerNames(false, true);
         $this->dptHelper = new DPTHelper();
-    }
-
-    public function setModernLayout($modern)
-    {
-        $this->modernLayout = (bool) $modern;
     }
 
     public function horizontalTimeDiv($row)
@@ -36,15 +30,15 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printHorizontalTableTop( $row );
 
         $table .= '
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-names"' : '') . '>
-                <th class="tableHeading prayerName"' . ($this->modernLayout ? ' scope="col"' : '') . '>' . $this->localHeaders['prayer'] . '</th>'
+            <tr class="dpt-horizontal-names">
+                <th class="tableHeading prayerName" scope="col">' . $this->localHeaders['prayer'] . '</th>'
                   . $this->printTableHeading($row) .
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-begins"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="row"' : '') . '>' .$this->localHeaders['begins']. '</th>'
+            <tr class="dpt-horizontal-begins">
+                <th class="tableHeading" scope="row">' .$this->localHeaders['begins']. '</th>'
                   .$this->printAzanTime($row).
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-iqamah"' : '') . '><th class="tableHeading"' . ($this->modernLayout ? ' scope="row"' : '') . '>' .$this->localHeaders['iqamah']. '</th>'
+            <tr class="dpt-horizontal-iqamah"><th class="tableHeading" scope="row">' .$this->localHeaders['iqamah']. '</th>'
                   .$this->printJamahTime($row, false).
             '</tr>';
 
@@ -72,7 +66,7 @@ class DailyTimetablePrinter extends TimetablePrinter
                         </tr>';
         }
 
-        $table .= $this->modernLayout ? '</table></div></div>' : '</table>';
+        $table .= '</table></div></div>';
 
         return $table;
     }
@@ -82,14 +76,14 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printHorizontalTableTop( $row );
 
         $table .= '
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-names"' : '') . '><th' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>'
+            <tr class="dpt-horizontal-names"><th scope="col">' .$this->localHeaders['prayer']. '</th>'
                   . $this->printTableHeading($row) .
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-iqamah"' : '') . '>
-                <th' . ($this->modernLayout ? ' scope="row"' : '') . '>'.$this->localHeaders['iqamah'].'</th>'
+            <tr class="dpt-horizontal-iqamah">
+                <th scope="row">'.$this->localHeaders['iqamah'].'</th>'
                   .$this->printJamahTime($row).
             '</tr>
-        </table>' . ($this->modernLayout ? '</div></div>' : '');
+        </table></div></div>';
 
         return $table;
     }
@@ -104,14 +98,14 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printHorizontalTableTop( $row, true );
 
         $table .=   '
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-names"' : '') . '><th' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>'
+            <tr class="dpt-horizontal-names"><th scope="col">' .$this->localHeaders['prayer']. '</th>'
                     . $this->printTableHeading($row) .
             '</tr>
-            <tr' . ($this->modernLayout ? ' class="dpt-horizontal-begins"' : '') . '>
-                <th' . ($this->modernLayout ? ' scope="row"' : '') . '>'.$this->localHeaders['begins'].'</th>'
+            <tr class="dpt-horizontal-begins">
+                <th scope="row">'.$this->localHeaders['begins'].'</th>'
                     .$this->printAzanTime($row).
             '</tr>
-        </table>' . ($this->modernLayout ? '</div></div>' : '');
+        </table></div></div>';
 
         return $table;
     }
@@ -125,13 +119,13 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printVerticalTableTop( $row , true);
 
         $table .=
-            '<tr' . ($this->modernLayout ? ' class="dpt-vertical-headings"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['begins']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['iqamah']. '</th>
+            '<tr class="dpt-vertical-headings">
+                <th class="tableHeading" scope="col">' .$this->localHeaders['prayer']. '</th>
+                <th class="tableHeading" scope="col">' .$this->localHeaders['begins']. '</th>
+                <th class="tableHeading" scope="col">' .$this->localHeaders['iqamah']. '</th>
             </tr>'
             . $this->printVerticalRow( $row, 'both' ) .
-            '</table>' . ($this->modernLayout ? '</div>' : '');
+            '</table></div>';
 
         return $table;
     }
@@ -145,12 +139,12 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printVerticalTableTop( $row );
 
         $table .=
-            '<tr' . ($this->modernLayout ? ' class="dpt-vertical-headings"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['iqamah']. '</th>
+            '<tr class="dpt-vertical-headings">
+                <th class="tableHeading" scope="col">' .$this->localHeaders['prayer']. '</th>
+                <th class="tableHeading" scope="col">' .$this->localHeaders['iqamah']. '</th>
             </tr>'
             .$this->printVerticalRow( $row, 'iqamah' ) .
-            '</table>' . ($this->modernLayout ? '</div>' : '');
+            '</table></div>';
 
         return $table;
     }
@@ -164,12 +158,12 @@ class DailyTimetablePrinter extends TimetablePrinter
         $table = $this->printVerticalTableTop( $row, false, true );
 
         $table .=
-            '<tr' . ($this->modernLayout ? ' class="dpt-vertical-headings"' : '') . '>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['prayer']. '</th>
-                <th class="tableHeading"' . ($this->modernLayout ? ' scope="col"' : '') . '>' .$this->localHeaders['begins']. '</th>
+            '<tr class="dpt-vertical-headings">
+                <th class="tableHeading" scope="col">' .$this->localHeaders['prayer']. '</th>
+                <th class="tableHeading" scope="col">' .$this->localHeaders['begins']. '</th>
             </tr>'
             .$this->printVerticalRow( $row, 'azan' ) .
-            '</table>' . ($this->modernLayout ? '</div>' : '');
+            '</table></div>';
 
         return $table;
     }
@@ -209,19 +203,13 @@ class DailyTimetablePrinter extends TimetablePrinter
         $date = date_i18n(get_option('date_format'));
         $hijriDate = $this->getHijriDate(date('d'), date('m'), date('Y'), $row);
         $title = trim((string) $row['widgetTitle']);
-        if (!$this->modernLayout) {
-            return '<table class="customStyles dptUserStyles dptTimetable ' . $this->getTableClass() . '"> '
-                . $announcement . '<tr><th colspan="' . $colspan . '" style="text-align:center">'
-                . esc_html($title) . ' ' . esc_html($date) . ' ' . $hijriDate . '  ' . $nextIqamah
-                . '</th></tr>' . $ramadan;
-        }
         $table .=
             '<div class="dpt-horizontal-shell alignwide">
                 <div class="dpt-horizontal-overview">
                     <div class="dpt-horizontal-date">
                         <span class="dpt-horizontal-kicker">' . esc_html($title !== '' ? $title : __('Prayer times', 'daily-prayer-time-for-mosques')) . '</span>
                         <span class="dpt-horizontal-date-main">' . esc_html($date) . '</span>'
-                        . ($hijriDate ? '<span class="dpt-horizontal-hijri">' . esc_html(wp_strip_all_tags($hijriDate)) . '</span>' : '') . '
+                        . ($hijriDate ? '<span class="dpt-horizontal-hijri">' . esc_html($hijriDate) . '</span>' : '') . '
                     </div>'
                     . ($nextIqamah !== '' ? '<div class="dpt-horizontal-next">' . $nextIqamah . '</div>' : '') . '
                 </div>
@@ -428,19 +416,13 @@ class DailyTimetablePrinter extends TimetablePrinter
         $date = date_i18n(get_option('date_format'));
         $hijriDate = $this->getHijriDate(date('d'), date('m'), date('Y'), $row);
         $title = trim((string) $row['widgetTitle']);
-        if (!$this->modernLayout) {
-            return '<table class="dptTimetable ' . $this->getTableClass() . ' customStyles dptUserStyles"> '
-                . $announcement . '<tr><th colspan=' . $colspan . ' style="text-align:center">'
-                . esc_html($title) . ' ' . esc_html($date) . ' ' . $hijriDate . $nextIqamah
-                . '</th></tr>' . $ramadan;
-        }
         $table .=
             '<div class="dpt-vertical-shell">
                 <div class="dpt-horizontal-overview">
                     <div class="dpt-horizontal-date">
                         <span class="dpt-horizontal-kicker">' . esc_html($title !== '' ? $title : __('Prayer times', 'daily-prayer-time-for-mosques')) . '</span>
                         <span class="dpt-horizontal-date-main">' . esc_html($date) . '</span>'
-                        . ($hijriDate ? '<span class="dpt-horizontal-hijri">' . esc_html(wp_strip_all_tags($hijriDate)) . '</span>' : '') . '
+                        . ($hijriDate ? '<span class="dpt-horizontal-hijri">' . esc_html($hijriDate) . '</span>' : '') . '
                     </div>'
                     . ($nextIqamah !== '' ? '<div class="dpt-horizontal-next">' . $nextIqamah . '</div>' : '') . '
                 </div>
@@ -504,8 +486,8 @@ class DailyTimetablePrinter extends TimetablePrinter
             $class = $shouldHighlight ? 'highlight' : '';
             $highlightForJamah = $shouldHighlight ? 'highlight' : '';
 
-            $trs .= '<tr' . ($this->modernLayout ? ' class="dpt-vertical-prayer-row"' : '') . '>
-                    <th class="prayerName ' .$class.'"' . ($this->modernLayout ? ' scope="row"' : '') . '>' . $prayerName . '</th>';
+            $trs .= '<tr class="dpt-vertical-prayer-row">
+                    <th class="prayerName ' .$class.'" scope="row">' . $prayerName . '</th>';
             if ( ($key == 'sunrise') && $display == 'both') {
                 $trs .= '<td colspan="2" class="' . $class . '">'.$this->getFormattedDateForPrayer($row[$jamah], $key).'</td></tr>';
             } elseif ($display == 'azan') {
