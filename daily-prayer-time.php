@@ -1,12 +1,16 @@
 <?php
 /*
 Plugin Name: Daily Prayer Time
-Version: 2026.08.20
+Version: 2026.11.29
+Requires at least: 6.6
+Requires PHP: 8.2
 Plugin URI: https://wordpress.org/plugins/daily-prayer-time-for-mosques/
 Description: Masjid Prayer time in any language, in any screen
 Author: <a href="http://mmrs151.wordpress.com">mmrs151</a>
-Text Domain: daily-prayer-time
+Text Domain: daily-prayer-time-for-mosques
 Domain Path: /languages
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 contributors: yasin84
 */
 require_once(__DIR__ . "/vendor/autoload.php");
@@ -61,7 +65,7 @@ require_once ('API/v1/PrayerTimeController.php');
 require_once ('Models/CustomPluginSettings.php');
 require_once ('Models/QuranADay/QuranDB.php');
 
-define('DPT_PLUGIN_VERSION', "2026.08.20");
+define('DPT_PLUGIN_VERSION', "2026.11.29");
 define('DPT_PLUGIN_FILE', plugin_basename(__FILE__));
 
 class DailyPrayerTime extends WP_Widget

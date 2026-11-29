@@ -2,23 +2,22 @@
 Contributors: mmrs151, yasin84
 Donate link: https://donate.uwt.org/Account/Index.aspx
 Tags: prayer time, salah time, salat, namaz, Quran verse
-Requires at least: 4.5
-Requires PHP: 7.2
+Requires at least: 6.6
+Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 2026.08.20
-License: GPLv2
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Stable tag: 2026.11.29
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Display prayer time in any screen, in any language and many more.
+Display your mosque's prayer times on websites and digital screens.
 
 == Description ==
 For video tutorial please follow these links:
 - (Latest) How to tutorial [youtube https://youtu.be/ka5WxQfkFww]
 
-Alhamdulillah that you can display Yearly and Monthly prayer time with ajax month selector using shortcode [timetable]
-Daily prayer time can be displayed vertically or horizontally in your preferable widget area. Designed for any Mosque or Islamic institutes.
+Display monthly prayer times with a month selector using [monthlytable], or show today's times with [dailytable_horizontal] and [dailytable_vertical]. The [digital_screen] shortcode provides a full-screen display for mosque TVs, including media slides that can run daily or on selected weekdays. Other shortcodes show upcoming prayers and Quran verses. The plugin supports multilingual labels and custom styling.
 
-**You need to upload your masjid's timetable from plugin admin section.**
+**Upload your mosque's timetable in the plugin settings to display prayer times.**
 
 = PULL REQUEST =
 [GITHUB https://github.com/mmrs151/daily-prayer-time/pulls]
@@ -69,6 +68,8 @@ Once the installation above is done, this will allow the **Admin/Editor**
 
 - Display Quran verse in a shortcode
 
+- Schedule individual digital-screen media slides for selected weekdays; slides without a schedule display daily
+
 = shortcodes =
 1. **[monthlytable]** - Display Yearly and Monthly prayer time with ajax month selector
 2. **[dailytable_horizontal]** - Display daily timetable horizontally
@@ -83,6 +84,8 @@ Once the installation above is done, this will allow the **Admin/Editor**
 11. **[quran_verse]** - Display a random verse from the Holy Quran 
 12. **[disable_overnight_dim] - disable overnight dimming of the digital screen
 ... and more. Check the 'helps-and-tips' page in plugin settings once you install it.
+
+The daily table shortcodes keep their original HTML by default so existing custom CSS continues to work. Use [dailytable_horizontal layout="modern"] or [dailytable_vertical layout="modern"] to opt in to the redesigned layout.
 
 == Installation ==
 1. Download the plugin
@@ -126,6 +129,18 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 12. Sample 2
 
 == Changelog ==
+
+= 2026.11.29 =
+* Restore the original daily table HTML by default so existing custom CSS keeps working; use layout="modern" to opt in to the redesigned view.
+* Fix Hijri date markup appearing as text in the redesigned daily table headers and escape imported Hijri date text.
+* Make the SVN packaging script directly executable and expand the local shortcode regression gallery.
+
+= 2026.10.30 =
+* Add optional weekday scheduling for individual digital-screen media slides. Existing slides continue to display daily.
+* Refresh the horizontal and vertical daily timetable layouts and improve weekday checkbox visibility in settings.
+* Add WordPress integration checks for shortcodes, screen templates, CSV import, slide schedules, and selected security regressions.
+* Require PHP 8.2 or newer.
+* Require WordPress 6.6 or newer and protect the timetable year reset with a nonce.
 
 = 2026.08.20 =
 * Fix: Individual start-time shortcodes ([fajr_start], [zuhr_start], [asr_start],
@@ -208,6 +223,12 @@ Please look at https://trello.com/b/6Re5Dga7/salah-time-wordpress-plugin
 * Fix: Fix JS bug
 
 == Upgrade Notice ==
+
+= 2026.11.29 =
+* Restores the original daily table markup for custom CSS compatibility. The redesigned view remains available with layout="modern". Requires PHP 8.2 and WordPress 6.6 or newer.
+
+= 2026.10.30 =
+* PHP 8.2 and WordPress 6.6 or newer are required. Media slides can now be scheduled for selected weekdays; existing slides remain daily.
 
 = 2026.08.20 =
 * Fix: next_prayer API azanTime/iqamahTime null for asr, jumuah, ishraq, after-isha
