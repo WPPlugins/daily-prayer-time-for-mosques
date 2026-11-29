@@ -1,14 +1,20 @@
 <?php
 /*
 Plugin Name: Daily Prayer Time
-Version: 2025.01.17
+Version: 2026.11.29
+Requires at least: 6.6
+Requires PHP: 8.2
 Plugin URI: https://wordpress.org/plugins/daily-prayer-time-for-mosques/
 Description: Masjid Prayer time in any language, in any screen
 Author: <a href="http://mmrs151.wordpress.com">mmrs151</a>
-Contributors: <a href="http://vergedesign.co.uk/">Hjeewa</a>, <a href="https://profiles.wordpress.org/kams01">kams01</a>
-Text Domain: daily-prayer-time
+Text Domain: daily-prayer-time-for-mosques
 Domain Path: /languages
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+contributors: yasin84
 */
+require_once(__DIR__ . "/vendor/autoload.php");
+
 if ( ! function_exists( 'dpt_fs' ) ) {
     // Create a helper function for easy SDK access.
     function dpt_fs() {
@@ -59,7 +65,7 @@ require_once ('API/v1/PrayerTimeController.php');
 require_once ('Models/CustomPluginSettings.php');
 require_once ('Models/QuranADay/QuranDB.php');
 
-define('DPT_PLUGIN_VERSION', "2025.01.17");
+define('DPT_PLUGIN_VERSION', "2026.11.29");
 define('DPT_PLUGIN_FILE', plugin_basename(__FILE__));
 
 class DailyPrayerTime extends WP_Widget
@@ -82,7 +88,7 @@ class DailyPrayerTime extends WP_Widget
         if (get_option('dpt-init') != 1) {
             new Init();
         }
-//        delete_option('dpt-init'); // RESET EVERY REFRESH, ONLY AVAILABLE FOR TESTING
+//        delete_option('dpt-init'); // RESET EVERY REFRESH, ONLY ENABLE FOR TESTING
         
         new AdminMenu();
     

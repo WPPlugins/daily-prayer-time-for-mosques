@@ -1,6 +1,6 @@
 <?php 
     $html = '';
-    $sunriseOrZawal = $this->getSunriseOrZawal();
+    $sunriseOrZawal = $this->dptHelper->getSunriseOrZawalOrIshraq($this->row);
 
 ?>
 <div class="container-fluid x-board-modern">
@@ -15,7 +15,7 @@
                 </div>
             </div>
             <div class="col-md-6 col-sm-6 col-6 mosque-name text-center">
-                <h2>Edgware Islamic Cultural Trust</h2>
+                <h2><?php echo esc_textarea(get_option('ds-fading-msg') ?? ''); ?></h2>
             </div>
             <div class="col-md-3 col-sm-3 col-3 time-column">
                 <div class="time">
@@ -24,8 +24,7 @@
                             <li id="hours"></li>
                             <li id="pointx">:</li>
                             <li id="min"></li>
-                            <li id="pointx">:</li>
-                            <li id="ampm"></li>
+                            <li id="sec"></li>
                         </ul>
                     </div>
 
@@ -51,14 +50,14 @@
         $leftClass = 'col-md-12 col-sm-12 col-12';
         $rightClass = '';
         $slides = '';
-        if ( get_option('quran-chbox') || get_option('slider-chbox')) {
+        if ( get_option('quran-chbox') || get_option('slider-chbox') || $this->hasSliderImages()) {
             $leftClass = 'col-md-4 col-sm-4 col-4';
             $rightClass = 'col-md-8 col-sm-8 col-8';
 
             if ( get_option('quran-chbox')) {
                 $slides = $this->getQuranSlides($transitionSpeed);
             } else {
-                $slides = $this->getPresentationRow($transitionSpeed);
+                $slides = $this->getPresentationRow($transitionSpeed, true);
             }
         }
     ?>
@@ -78,7 +77,6 @@
                     $slidesHtml ='
                         <div id="carouselExampleIndicators" class="carousel slide ' . $transitionEffect . ' height-100" data-bs-ride="carousel">
                             <div class="carousel-inner height-100">
-                                <div class="carousel-item active"></div>
                                 ' . $slides . '
                             </div>';
                             $slidesHtml .= '
@@ -93,9 +91,9 @@
 
     <!--TIMETABLE SECTION-->
 
-    <div id="time-table-section" class="row text-center">
+<div id="time-table-section" class="row text-center">
             <div class="row pt-4">
-                <div class="col-md-2 col-sm-6 fajr-prayer">
+                <div class="col-md-2 col-sm-6 fajr-prayer prayer-card">
                 <span class="iconify-inline icon" data-icon="lucide:sunrise"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('fajr', $this->row, true) ?>'><?php echo $this->getLocalPrayerNames()['fajr'] ?></h4>
                     <div class="prayer-start">
@@ -105,14 +103,14 @@
                         <p class='<?php echo $this->getNextPrayerClass('fajr', $this->row, true) ?>'><?php echo do_shortcode("[fajr_prayer]") ?></p>
                     </div>
                 </div>
-                <div class="col-md-2 col-sm-6 sunrise">
+                <div class="col-md-2 col-sm-6 sunrise prayer-card">
                 <span class="iconify-inline icon" data-icon="bi:sunrise-fill"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('sunrise', $this->row) ?>'><?php echo $this->getLocalPrayerNames()[$sunriseOrZawal] ?></h4>
                     <div class="prayer-jamaat">
                         <p class='<?php echo $this->getNextPrayerClass($sunriseOrZawal, $this->row) ?>'><?php echo do_shortcode("[$sunriseOrZawal]") ?></p>
                     </div>
                 </div>
-                <div class="col-md-2 col-sm-6 zuhr-prayer">
+                <div class="col-md-2 col-sm-6 zuhr-prayer prayer-card">
                 <span class="iconify-inline icon" data-icon="emojione:sun"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('zuhr', $this->row) ?>'><?php echo $this->getLocalPrayerNames()['zuhr'] ?></h4>
                     <div class="prayer-start">
@@ -122,7 +120,7 @@
                         <p class='<?php echo $this->getNextPrayerClass('zuhr', $this->row) ?>'><?php echo do_shortcode("[zuhr_prayer]") ?></p>
                     </div>
                 </div>
-                <div class="col-md-2 col-sm-6 asr-prayer">
+                <div class="col-md-2 col-sm-6 asr-prayer prayer-card">
                 <span class="iconify-inline icon" data-icon="bi:sun"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('asr', $this->row) ?>' ><?php echo $this->getLocalPrayerNames()['asr'] ?></h4>
                     <div class="prayer-start">
@@ -132,7 +130,7 @@
                         <p class='<?php echo $this->getNextPrayerClass('asr', $this->row) ?>'><?php echo do_shortcode("[asr_prayer]") ?></p>
                     </div>
                 </div>
-                <div class="col-md-2 col-sm-6 maghrib-prayer">
+                <div class="col-md-2 col-sm-6 maghrib-prayer prayer-card">
                 <span class="iconify-inline icon" data-icon="carbon:sunset"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('maghrib', $this->row) ?>'><?php echo $this->getLocalPrayerNames()['maghrib'] ?></h4>
                     <div class="prayer-start">
@@ -142,7 +140,7 @@
                         <p class='<?php echo $this->getNextPrayerClass('maghrib', $this->row) ?>'><?php echo do_shortcode("[maghrib_prayer]") ?></p>
                     </div>
                 </div>
-                <div class="col-md-2 col-sm-6 isha-prayer">
+                <div class="col-md-2 col-sm-6 isha-prayer prayer-card">
                 <span class="iconify-inline icon" data-icon="bi:moon-stars-fill"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('isha', $this->row) ?>'><?php echo $this->getLocalPrayerNames()['isha'] ?></h4>
                     <div class="prayer-start">
@@ -152,12 +150,14 @@
                         <p class='<?php echo $this->getNextPrayerClass('isha', $this->row) ?>'><?php echo do_shortcode("[isha_prayer]") ?></p>
                     </div>
                 </div>
-                <div class="col-md-2 jummah-prayer">
+            <div class="col-md-2 jummah-prayer prayer-card <?php echo $this->getNextPrayerClass('jumuah', $this->row) ?>">
                 <span class="iconify-inline icon" data-icon="la:mosque"></span>
                     <h4 class='<?php echo $this->getNextPrayerClass('jumuah', $this->row) ?>'><?php echo $this->getLocalHeaders()['jumuah'] ?></h4>
-                    <div class="prayer-jamaat">
-                        <p class="mb-0 time1 <?php echo $this->getNextPrayerClass('jumuah', $this->row) ?>"><?php echo $this->getJumuahTimesArray(null, ' '); ?></p>
-                    </div>
+                    <?php 
+                        $jumuah3 = get_option('jumuah3');
+                        $jumuahClass = $jumuah3 ? 'jummah-3' : 'jummah-1';
+                    ?>
+                    <p class="mb-0 time1 <?php echo $this->getNextPrayerClass('jumuah', $this->row) ?> <?php echo $jumuahClass; ?>"><?php echo $this->getJumuahTimesArray(false, ' | '); ?></p>
                 </div>
             </div>
     </div>

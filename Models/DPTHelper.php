@@ -145,7 +145,7 @@ class DPTHelper
                 $hijriDate = $hijridateArray['day']. ' '. $hijridateArray['month'] . ' ' . $hijridateArray['year'];
             }
 
-            return '<p class="hijriDate"> '. $hijriDate .'</p>';
+            return '<p class="hijriDate"> ' . esc_html($hijriDate) . '</p>';
         }
         return '';
     }
@@ -167,17 +167,60 @@ class DPTHelper
         return  !$forMonth && current_time('timestamp') > strtotime($dbRow['maghrib_begins']);
     }
 
+    public function getIshraqTime($sunrise)
+    {
+        $ishraqMins = get_option('ishraq');
+        if (!$ishraqMins || $ishraqMins == '0') {
+            return null;
+        }
+        return date("H:i", strtotime($sunrise . " +" . intval($ishraqMins) . " minutes"));
+    }
+
+    public function isIshraqTimeNext($row)
+    {
+        $ishraqMins = get_option('ishraq');
+        if (!$ishraqMins || $ishraqMins == '0') {
+            return false;
+        }
+        
+        $fajrTs = strtotime($row['fajr_begins']);
+        $sunrise = $row['sunrise'];
+        $ishraqTime = $this->getIshraqTime($sunrise);
+        $now = user_current_time('H:i');
+        
+        $nowTs = strtotime($now);
+        $ishraqTs = strtotime($ishraqTime);
+        
+        return $nowTs >= $fajrTs && $nowTs < $ishraqTs;
+    }
+
     public function getNextPrayerClass($prayerName, $row, $isFajr=false)
     {
         $nextPrayerName = $this->getNextPrayer($row);
+        
         if ($this->todayIsFriday() && $nextPrayerName == 'zuhr') {
             $nextPrayerName = 'jumuah';
+        }
+
+        // If ishraq is next, highlight sunrise row (which shows ishraq)
+        if ($nextPrayerName == 'ishraq' && ($prayerName == 'sunrise' || $prayerName == 'ishraq')) {
+            return 'nextPrayer';
+        }
+
+        // If zawal time is next, highlight zuhr row (not sunrise row)
+        // Do not highlight Zuhr for zawal on Fridays (Jumuah handling takes precedence)
+        if ($this->isZawalTimeNext($row) && $prayerName == 'zuhr' && ! $this->todayIsFriday()) {
+            return 'nextPrayer';
+        }
+        
+        // If next prayer is zuhr or later, don't highlight sunrise/ishraq rows
+        if (in_array($prayerName, ['sunrise', 'ishraq']) && in_array($nextPrayerName, ['zuhr', 'asr', 'maghrib', 'isha', 'jumuah'])) {
+            return '';
         }
 
         if ($isFajr && is_null($nextPrayerName)) {
             return 'nextPrayer';
         }
-
         if ($nextPrayerName && (strpos($nextPrayerName, $prayerName) !== false)) {
             return 'nextPrayer';
         }
@@ -190,18 +233,68 @@ class DPTHelper
      *
      * @return string
      */
-    protected function getNextPrayer($row)
+    public function getNextPrayer($row)
     {
-        $now = current_time( 'H:i');
-
-        $jamahTime = $this->getJamahTime( $row );
-        foreach ($jamahTime as $jamah) {
-            if ($jamah > $now ) {
-                $prayer = array_search( $jamah, $row ); // asr_jamah or asr_begins
-                $prayer = explode( '_', $prayer);
-                return $prayer[0]; // asr
+        $ishraqMins = get_option('ishraq');
+        $now = current_time('H:i');
+        
+        if ($ishraqMins && $ishraqMins != '0') {
+            $sunrise = $row['sunrise'];
+            $ishraqTime = $this->getIshraqTime($sunrise);
+            $zuhrTs = strtotime($row['zuhr_begins']);
+            
+            $nowTs = strtotime($now);
+            $ishraqTs = strtotime($ishraqTime);
+            
+            // Between ishraq and zuhr, next prayer is zuhr
+            if ($nowTs > $ishraqTs && $nowTs < $zuhrTs) {
+                return 'zuhr';
             }
         }
+
+        if (get_option('zawal') && $this->isZawalTimeNext($row)) {
+            return 'zuhr';
+        }
+
+        $jamahTime = $this->getJamahTime( $row );
+        $nowTs = strtotime($now);
+        foreach ($jamahTime as $key => $jamah) {
+            $jamahTs = strtotime($jamah);
+            if ($jamahTs > $nowTs) {
+                // If next would be sunrise and ishraq is set, show ishraq instead
+                if ($key === 'sunrise' && $ishraqMins && $ishraqMins != '0') {
+                    return 'ishraq';
+                }
+                $prayer = array_search( $jamah, $row ); 
+                $prayer = explode( '_', $prayer);
+                $nextPrayer = $prayer[0];
+                
+                // If today is Friday and next is Zuhr, return Jumuah
+                if ($this->todayIsFriday() && $nextPrayer == 'zuhr') {
+                    return 'jumuah';
+                }
+                return $nextPrayer; 
+            }
+        }
+    }
+
+    public function getSunriseOrZawalOrIshraq($row)
+    {
+        $ishraqMins = get_option('ishraq');
+        $zawalEnabled = get_option('zawal');
+
+        // If ishraq time is next (between fajr and ishraq), show ishraq - check FIRST
+        if ($ishraqMins && $ishraqMins != '0' && $this->isIshraqTimeNext($row)) {
+            return 'ishraq';
+        }
+
+        // If zawal is enabled and zawal time is next (between sunrise and zuhr), show zawal
+        if ($zawalEnabled && $this->isZawalTimeNext($row)) {
+            return 'zawal';
+        }
+
+        // Otherwise show sunrise
+        return 'sunrise';
     }
 
     public function getJamahTime(array $row)
@@ -220,7 +313,7 @@ class DPTHelper
     {
         $zawalMinutes = get_option('zawal');   
 
-        return date( "H:i:s", strtotime( $zuhrBegins. "-$zawalMinutes minute") ); 
+        return date( "H:i", strtotime( $zuhrBegins. "-$zawalMinutes minute") );
     }
 
     /**
@@ -273,19 +366,22 @@ class DPTHelper
 
     public function isZawalTimeNext($row)
     {
-        $userTime = user_current_time( 'H:i');
-        $now = new DateTime();
-        $now->setTimestamp(strtotime($userTime));
-
-        $sunrise = new DateTime();
-        $sunrise->setTimestamp(strtotime($row['sunrise']));
-
-        $zuhr = new DateTime();
-        $zuhr->setTimestamp(strtotime($row['zuhr_begins']));
-
-        if ($now > $sunrise && $now < $zuhr) { 
-            return true;
+        $ishraqMins = get_option('ishraq');
+        
+        // Determine zawal start time (sunrise or ishraq if enabled)
+        $zawalStart = $row['sunrise'];
+        if ($ishraqMins && $ishraqMins != '0') {
+            $zawalStart = $this->getIshraqTime($row['sunrise']);
         }
-        return false;
+        
+        $zuhrBegins = $row['zuhr_begins'];
+        
+        // Use strtotime for consistent comparison (same as isIshraqTimeNext)
+        $nowStr = user_current_time('H:i');
+        $nowTs = strtotime($nowStr);
+        $zawalStartTs = strtotime($zawalStart);
+        $zuhrTs = strtotime($zuhrBegins);
+        
+        return $nowTs >= $zawalStartTs && $nowTs < $zuhrTs;
     }
 }

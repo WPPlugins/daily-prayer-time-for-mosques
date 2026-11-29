@@ -34,6 +34,9 @@ class DailyShortCode extends TimetablePrinter
     /** @var bool  */
     private $displayHijriDate = false;
 
+    /** @var bool */
+    private $showJumuah = false;
+
     /** $var db */
     protected $db;
 
@@ -55,6 +58,11 @@ class DailyShortCode extends TimetablePrinter
         $this->dptHelper = new DPTHelper();
 
         parent::__construct();
+    }
+
+    public function __clone()
+    {
+        $this->timetablePrinter = clone $this->timetablePrinter;
     }
 
     public function setDeactivateTomorrow() 
@@ -99,6 +107,11 @@ class DailyShortCode extends TimetablePrinter
         $this->displayHijriDate = true;
     }
 
+    public function showJumuah()
+    {
+        $this->showJumuah = true;
+    }
+
     /**
      * @param  array  $attr
      * @return string
@@ -106,6 +119,7 @@ class DailyShortCode extends TimetablePrinter
     public function verticalTime($attr=array())
     {
         $this->timetablePrinter->setVertical(true);
+        $this->timetablePrinter->setModernLayout(isset($attr['layout']) && $attr['layout'] === 'modern');
 
         $row = $this->getRow($attr);
 
@@ -127,6 +141,7 @@ class DailyShortCode extends TimetablePrinter
     public function horizontalTime($attr=array())
     {
         $this->timetablePrinter->setHorizontal(true);
+        $this->timetablePrinter->setModernLayout(isset($attr['layout']) && $attr['layout'] === 'modern');
 
         $row = $this->getRow($attr);
 
@@ -208,25 +223,30 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        $result = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
+        $result = "<span class='scFajr " . $this->dptHelper->getNextPrayerClass('fajr', $this->row, true) ."'>";
+
+        $start = '';
+        $jamah = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
         if ( isset($attr['start_time']) ) {
-            $result = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>" . $result;
+            $start = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
         }
-        return $result;
+
+        return $result . $start . $jamah . "</span>";
     }
 
     public function scFajrStart($attr)
     {
         $begins = $this->row['fajr_begins'];
+        $jamah = $this->row['fajr_jamah'];
 
         if (! $this->deactivateTomorrow) {
 
-            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($begins) ) {
+            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($jamah) ) {
             $begins = $this->row['tomorrow']['fajr_begins'];
             }
         }
 
-        return "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
+        return "<span class='dpt_start " . $this->clsPrayerFinished . " " . $this->dptHelper->getNextPrayerClass('fajr', $this->row, true) ."'>" . $this->formatDateForPrayer($begins) . "</span>";
     }
 
     public function scSunrise($attr)
@@ -240,7 +260,7 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        return "<span class='dpt_sunrise " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($sunrise) . "</span>";
+        return "<span class='dpt_sunrise " . $this->clsPrayerFinished . " ". $this->getNextPrayerClass('sunrise', $this->row) ."'>" . $this->formatDateForPrayer($sunrise) . "</span>";
     }
 
     public function scZuhr($attr)
@@ -256,32 +276,36 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        $result = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
+        $result = "<span class='scZuhr " . $this->dptHelper->getNextPrayerClass('zuhr', $this->row) ."'>";
+        $start = '';
+        $jamah = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
         
         if ( isset($attr['start_time']) ) {
-            $result = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>" . $result;
+            $start = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
         }
         
-        return $result;
+        return $result . $start . $jamah . "</span>";
+
     }
 
     public function scZuhrStart($attr)
     {
         $begins = $this->row['zuhr_begins'];
+        $jamah = $this->row['zuhr_jamah'];
 
         if (! $this->deactivateTomorrow) {
 
-            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($begins) ) {
+            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($jamah) ) {
                 $begins = $this->row['tomorrow']['zuhr_begins'];
             }
         }
 
-        return "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
+        return "<span class='dpt_start " . $this->clsPrayerFinished . " " . $this->dptHelper->getNextPrayerClass('zuhr', $this->row) ."'>" . $this->formatDateForPrayer($begins) . "</span>";
     }
 
     public function scAsr($attr)
     {
-        $method = $this->getAsrMethod();
+        $method = $this->getAsrMethod($attr);
         $jamah = $this->row['asr_jamah'];
         $begins = $this->row[$method];
 
@@ -294,33 +318,39 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        $result = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
+        $result = "<span class='scAsr " . $this->dptHelper->getNextPrayerClass('asr', $this->row) ."'>";
+        $start = '';
+        $jamah = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
 
         if ( isset($attr['start_time']) ) {
-            $result = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>" . $result;
+            $start = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
         }
 
-        return $result;
+        return $result . $start . $jamah . "</span>";
     }
 
     public function scAsrStart($attr)
     {
-        $method = $this->getAsrMethod();
+        $method = $this->getAsrMethod($attr);
         
         $begins = $this->row[$method];
+        $jamah = $this->row['asr_jamah'];
 
         if (! $this->deactivateTomorrow) {
 
-            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($begins) ) {
+            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($jamah) ) {
                 $begins = $this->row['tomorrow'][$method];
             }
         }
 
-        return "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
+        return "<span class='dpt_start " . $this->clsPrayerFinished . " " . $this->dptHelper->getNextPrayerClass('asr', $this->row) ."'>" . $this->formatDateForPrayer($begins) . "</span>";
     }
 
-    private function getAsrMethod() 
+    private function getAsrMethod($attr=array()) 
     {
+        if (isset($attr['asr'])) {
+            return 'asr_mithl_2';
+        }
         return get_option('asrSelect') == 'hanafi' ? 'asr_mithl_2' : 'asr_mithl_1';
 
     }
@@ -338,27 +368,30 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        $result = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
+        $result = "<span class='scMaghrib " . $this->dptHelper->getNextPrayerClass('maghrib', $this->row) ."'>";
+        $start = '';
+        $jamah = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
         
         if ( isset($attr['start_time']) ) {
-            $result = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>" . $result;
+            $start = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
         }
         
-        return $result;
+        return $result . $start . $jamah . "</span>";
     }
 
     public function scMaghribStart($attr)
     {
         $begins = $this->row['maghrib_begins'];
+        $jamah = $this->row['maghrib_jamah'];
 
         if (! $this->deactivateTomorrow) {
 
-            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($begins) ) {
+            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($jamah) ) {
                 $begins = $this->row['tomorrow']['maghrib_begins'];
             }
         }
 
-        return "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
+        return "<span class='dpt_start " . $this->clsPrayerFinished . " " . $this->dptHelper->getNextPrayerClass('maghrib', $this->row) ."'>" . $this->formatDateForPrayer($begins) . "</span>";
     }
 
     public function scIsha($attr)
@@ -374,27 +407,30 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        $result = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
+        $result = "<span class='scIsha " . $this->dptHelper->getNextPrayerClass('isha', $this->row) ."'>";
+        $start = '';
+        $jamah = "<span class='dpt_jamah " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($jamah) . "</span>";
 
         if ( isset($attr['start_time']) ) {
-            $result = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>" . $result;
+            $start = "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
         }
 
-        return $result;
+        return $result . $start . $jamah . "</span>";
     }
 
     public function scIshaStart($attr)
     {
         $begins = $this->row['isha_begins'];
+        $jamah = $this->row['isha_jamah'];
 
         if (! $this->deactivateTomorrow) {
 
-            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($begins) ) {
+            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($jamah) ) {
                 $begins = $this->row['tomorrow']['isha_begins'];
             }
         }
 
-        return "<span class='dpt_start " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($begins) . "</span>";
+        return "<span class='dpt_start " . $this->clsPrayerFinished . " " . $this->dptHelper->getNextPrayerClass('isha', $this->row) ."'>" . $this->formatDateForPrayer($begins) . "</span>";
     }
 
     public function scJummahPrayer($attr)
@@ -409,7 +445,7 @@ class DailyShortCode extends TimetablePrinter
             </span>
         </span>";
     }
-
+    
     public function scZawal($attr)
     {
         $zuhrBegins = $this->row['zuhr_begins'];
@@ -428,7 +464,34 @@ class DailyShortCode extends TimetablePrinter
             }
         }
 
-        return "<span class='dpt_sunrise " . $this->clsPrayerFinished . "'>" . $this->formatDateForPrayer($zawal) . "</span>";
+        return "<span class='dpt_sunrise " 
+                    . $this->clsPrayerFinished . " " 
+                    . $this->dptHelper->getNextPrayerClass('zawal', $this->row) ."'>" 
+                    . $this->formatDateForPrayer($zawal) 
+                . "</span>";
+    }
+    
+    public function scIshraq($attr)
+    {
+        $sunrise = $this->row['sunrise'];
+        if (isset($attr['sunrise'])) {
+            $sunrise = $attr['sunrise'];
+        }
+        $ishraq = $this->dptHelper->getIshraqTime($sunrise);
+
+        if (! $this->deactivateTomorrow) {
+        
+            if ( isset($this->row['tomorrow']) && $this->isPrayerFinished($sunrise) ) {
+                $sunrise = $this->row['tomorrow']['sunrise'];
+                $ishraq = $this->dptHelper->getIshraqTime($sunrise);
+            }
+        }
+
+        return "<span class='dpt_ishraq " 
+                    . $this->clsPrayerFinished . " " 
+                    . $this->dptHelper->getNextPrayerClass('ishraq', $this->row) ."'>" 
+                    . $this->formatDateForPrayer($ishraq) 
+                . "</span>";
     }
 
     private function isPrayerFinished($time) 
@@ -483,9 +546,10 @@ class DailyShortCode extends TimetablePrinter
 
     protected function getRow($attr=array())
     {
+        if (!$this->isAzanOnly && !$this->isJamahOnly) {
+            $this->setDisplayForShortCode($attr);
+        }
 
-        $this->setDisplayForShortCode($attr);
-        
         $this->isHanafiAsr = isset($attr['asr']) ? true : $this->setHanafiAsr();
 
         if (isset($attr['heading'])) {
@@ -509,6 +573,7 @@ class DailyShortCode extends TimetablePrinter
         $row['hideRamadan'] = $this->hideRamadan;
         $row['hideTimeRemaining'] = $this->hideTimeRemaining;
         $row['displayHijriDate'] = $this->displayHijriDate;
+        $row['showJumuah'] = $this->showJumuah;
         $row['nextFajr'] = $this->db->getFajrJamahForTomorrow();
 
         return $row;
@@ -538,6 +603,12 @@ class DailyShortCode extends TimetablePrinter
 
         if (isset($attr['hide_ramadan'])) {
             $this->hideRamadan();
+        }
+
+        if (isset($attr['show_jumuah']) || isset($attr['showJumuah'])) {
+            $this->showJumuah();
+        } else {
+            $this->showJumuah = false;
         }
 
         $hijriCheckbox = get_option('hijri-chbox');
