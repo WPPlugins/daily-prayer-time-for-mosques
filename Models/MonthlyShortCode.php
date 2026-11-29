@@ -33,10 +33,13 @@ class MonthlyShortCode
             $heading = esc_attr($attr['heading']);
         }
 
+        $hiddenInput = '';
         if (isset($attr['display'])) {
             $hiddenInput = "<input type='hidden' name='display' id='display' value=" . esc_attr($attr['display']) . " />";
         }
+        
         $month = date("m");
+
         $path = plugin_dir_url( __FILE__ ); // I am in Models
         $path .= '../';
 
@@ -95,13 +98,19 @@ class MonthlyShortCode
     public function get_monthly_timetable()
     {
         $month = sanitize_text_field($_REQUEST["month"]);
-        $display = sanitize_text_field($_REQUEST["display"]);
-        $timetable = new MonthlyTimeTable($month);
+        $display = "";
+        if (isset($_REQUEST["display"])) {
+            $display = sanitize_text_field($_REQUEST["display"]);
+        }
+
+        preg_match("/\d+/", $month, $match);
+        $timetable = new MonthlyTimeTable($match[0]);
 
         $options = array();
         if ($month == 13) {
             $options['isRamadan'] = true;
         }
+        $options['monthNumber'] = $month;
 
         if ($display === 'iqamah_only') {
             $data = $timetable->displayTableJamahOnly($options);
