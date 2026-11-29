@@ -1,4 +1,8 @@
-/*Default styling*/
+@import "eict.css";
+@import "usman/style.css";
+@import "my-masjid.css";
+
+pt/*Default styling*/
 -body {
     font-family: 'Ubuntu', sans-serif;
 }
@@ -33,11 +37,19 @@ div.upload-step select{
 select.quickMonth{
     width: 120px;
 }
-td.Sat, td.Sun{
+td.Fri, td.Friday{
     font-weight: bold;
     color: red;
 }
-
+td input.Fri{
+    color: red;
+}
+tr.Fri {
+    color: red;
+}
+td.Sat, td.Sun, td input.Sat, td input.Sun{
+    color: green;
+}
 tr.today {
     font-size: large;
     font-weight: bold;
@@ -135,6 +147,236 @@ table.dptTimetable tr:hover {
 table.dptTimetable th.highlight, tr.highlight, td.highlight {
     background-color: #F5FF92;
     font-weight: bold;
+}
+
+/* Horizontal timetable: compact summary and readable prayer grid. */
+.dpt-horizontal-shell,
+.dpt-vertical-shell {
+    width: 100%;
+    max-width: 1200px;
+    margin: 16px auto;
+    overflow: hidden;
+    border: 1px solid #dce8e4;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 36px rgba(22, 58, 52, 0.08);
+    color: #1b3430;
+    font-family: inherit;
+}
+.dpt-vertical-shell {
+    max-width: 760px;
+}
+.dpt-horizontal-overview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 104px;
+    padding: 18px 26px;
+    background: linear-gradient(110deg, #f5faf8, #e9f3ef);
+    border-bottom: 1px solid #dce8e4;
+}
+.dpt-horizontal-date {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+.dpt-horizontal-kicker {
+    color: #37675d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+.dpt-horizontal-date-main {
+    color: #173e36;
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 700;
+    line-height: 1.2;
+}
+.dpt-horizontal-hijri {
+    color: #5f746e;
+    font-size: 13px;
+    font-weight: 500;
+}
+.dpt-horizontal-next {
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.dpt-horizontal-next .dptScNextPrayer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px 13px;
+    font-weight: 600;
+    text-transform: none;
+}
+.dpt-horizontal-next .nextPrayer {
+    color: #37675d;
+    font-size: 14px;
+    line-height: 1.25;
+}
+.dpt-horizontal-next h2.dptScTime {
+    display: block;
+    margin: 0;
+    padding: 0;
+    color: #173e36;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 750;
+    line-height: 1.15;
+    white-space: nowrap;
+}
+.dpt-horizontal-next .timeLeftCountDown {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #dceee4;
+    color: #176140;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.dpt-horizontal-table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+table.dptTimetable.dpt-horizontal-table {
+    width: 100%;
+    min-width: 680px;
+    margin: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 15px;
+    line-height: 1.3;
+}
+table.dptTimetable.dpt-horizontal-table tr,
+table.dptTimetable.dpt-horizontal-table th,
+table.dptTimetable.dpt-horizontal-table td {
+    width: auto;
+    border: 0;
+    white-space: nowrap;
+}
+table.dptTimetable.dpt-horizontal-table th,
+table.dptTimetable.dpt-horizontal-table td {
+    padding: 15px 12px;
+    text-align: center;
+    vertical-align: middle;
+    border-bottom: 1px solid #e8efec;
+}
+table.dptTimetable.dpt-horizontal-table th:first-child {
+    width: 112px;
+    text-align: left;
+    padding-left: 22px;
+}
+:where(.dpt-horizontal-shell) table.customStyles th.tableHeading {
+    background: #eaf3ef;
+    color: #284e45;
+}
+table.dptTimetable.dpt-horizontal-table .dpt-horizontal-names th {
+    font-size: 14px;
+    font-weight: 700;
+}
+table.dptTimetable.dpt-horizontal-table .dpt-horizontal-begins td {
+    color: #4c625b;
+    font-weight: 500;
+}
+table.dptTimetable.dpt-horizontal-table .dpt-horizontal-iqamah td {
+    font-weight: 750;
+}
+table.dptTimetable.dpt-horizontal-table tr:last-child th,
+table.dptTimetable.dpt-horizontal-table tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Vertical timetable uses the same compact summary with a roomier prayer list. */
+table.dptTimetable.dpt-vertical-table {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    color: #1b3430;
+    font-size: 16px;
+    line-height: 1.3;
+}
+table.dptTimetable.dpt-vertical-table tr,
+table.dptTimetable.dpt-vertical-table th,
+table.dptTimetable.dpt-vertical-table td {
+    width: auto;
+    border: 0;
+}
+table.dptTimetable.dpt-vertical-table th,
+table.dptTimetable.dpt-vertical-table td {
+    padding: 15px 22px;
+    border-bottom: 1px solid #e8efec;
+    vertical-align: middle;
+}
+table.dptTimetable.dpt-vertical-table th:first-child {
+    width: 34%;
+    text-align: left;
+}
+table.dptTimetable.dpt-vertical-table td {
+    text-align: center;
+    white-space: nowrap;
+}
+:where(.dpt-vertical-shell) table.customStyles th.tableHeading {
+    background: #eaf3ef;
+    color: #284e45;
+}
+table.dptTimetable.dpt-vertical-table .dpt-vertical-headings th {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-align: center;
+}
+table.dptTimetable.dpt-vertical-table .dpt-vertical-headings th:first-child {
+    text-align: left;
+}
+table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row th {
+    font-weight: 650;
+}
+table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row td.jamah {
+    font-weight: 750;
+}
+table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row th.highlight,
+table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row td.highlight {
+    background: #e2f3e8;
+    color: #174a3a;
+}
+table.dptTimetable.dpt-vertical-table .dpt-vertical-prayer-row:hover {
+    background: #f5faf8;
+}
+table.dptTimetable.dpt-vertical-table tr:last-child th,
+table.dptTimetable.dpt-vertical-table tr:last-child td {
+    border-bottom: 0;
+}
+
+@media (max-width: 700px) {
+    .dpt-horizontal-shell,
+    .dpt-vertical-shell { border-radius: 12px; }
+    .dpt-horizontal-overview {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+        min-height: 0;
+        padding: 17px 18px;
+    }
+    .dpt-horizontal-next .dptScNextPrayer { justify-content: flex-start; }
+    table.dptTimetable.dpt-horizontal-table { min-width: 650px; font-size: 14px; }
+    table.dptTimetable.dpt-horizontal-table th,
+    table.dptTimetable.dpt-horizontal-table td { padding: 12px 10px; }
+    table.dptTimetable.dpt-vertical-table { font-size: 14px; }
+    table.dptTimetable.dpt-vertical-table th,
+    table.dptTimetable.dpt-vertical-table td { padding: 12px 10px; }
 }
 
 /*No Border styling*/
@@ -275,11 +517,6 @@ span.dpt-donation a:hover{
     font-weight: bold;
 }
 
-span.timeLeft {
-    font-size: 17px;
-    font-weight: bold;
-}
-
 .button {
     font-weight: bold;
 }
@@ -299,6 +536,7 @@ h3.printSiteName {
     font-style: italic;
     display: block;
     margin-bottom: 0px;
+    text-align: center;
 }
 
 div.dptScNextPrayer {
@@ -306,19 +544,23 @@ div.dptScNextPrayer {
     text-transform: uppercase;
 }
 span.minLeftText {
-    text-transform: lowercase !important;
+    text-transform: lowercase;
 }
 
 span.green h2.dptScTime {
-    margin: unset !important;
+    margin: unset;
 }
 
 h2.vertical div span h2.dptScTime {
-    margin: 10px;
+    margin: 1px;
 }
 h2#dsNextPrayer div span h2.dptScTime {
-    font-size: 2em !important;
+    font-size: 2em;
     font-weight: 700;
+}
+.timeLeftCountDown {
+    display: inline;
+    text-transform: lowercase;
 }
 
 .jamahChanges span{
@@ -381,17 +623,37 @@ div.quranVerse span.sura{
     font-size: 0.9rem;
 }
 
+.friday {
+    color: red;
+}
+
 /* X BOARD */
 .x-board {
     color: #000;
     height: 100vh;
     text-align: center;
-    font-family: 'BebasNeueRegular', Arial, Helvetica, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 #overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: black; opacity: 0; z-index: 99;}
 
+.height-100 {
+    height: 100%;
+}
 
+.width-100 {
+    width: 100%;
+}
+
+.height-100vh {
+    height: 100vh;
+}
+.x-board .width-100 {
+    width: 100%;
+}
+.x-board .width-25 {
+    width: 25%;
+}
 .x-board .height-100 {
     height: 100%;
 }
@@ -420,12 +682,30 @@ div.quranVerse span.sura{
 .x-board .middle-row {
 height: 70%;
 }
+.x-board .middle-row85 {
+    height: 85%;
+}
 .x-board td span.prayerFinished {
     opacity: 50%;
 }
 
-.x-board div.dsScroll{
-    float: left;
+.x-board .dpt-ticker {
+    overflow: hidden;
+    width: 100%;
+}
+
+.x-board .dpt-ticker-track {
+    display: inline-block;
+    white-space: nowrap;
+    animation: dpt-ticker-scroll linear infinite;
+    will-change: transform;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+@keyframes dpt-ticker-scroll {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
 }
 
 .x-board span.jamahChanges {
@@ -453,7 +733,7 @@ height: 70%;
 
 .x-board .align-middle-next-prayer {
     position: relative;
-    top: 50%;
+    top:50%
 }
 
 .x-board .green {
@@ -462,16 +742,15 @@ height: 70%;
 }
 
 .x-board .bg-dark {
-    background-color: #000 !important;
+    background-color: #000;
     color: #eee;
 }
 .x-board .bg-white {
-    background-color: #fff !important;
+    background-color: #fff;
 }
 .x-board .time{
-    background-color: #000;
     color: #fff;
-    font-size: 8vh;
+    font-size: 9vh;
     font-weight:bold;
 }
 .x-board .vertical-time{
@@ -484,13 +763,14 @@ height: 70%;
 
 .x-board .date-eng{
     font-weight: bold;
-    color: maroon;
     padding-left: 5px;
-    font-size: 6vh;
+    font-size: 5vh;
+    text-shadow: 0 0 2px #00c6ff;
 }
 
 .x-board span.vertical {
     font-size: 3vh !important;
+    padding-bottom: 20px;
 }
 .x-board p.hijriDate{
     display: inline;
@@ -503,7 +783,9 @@ height: 70%;
 .x-board span.verticalhijri p{
     font-size: 2vh !important;
 }
-
+.x-board span.dsJumuah-vertical{
+    font-size: 2.5vh !important;
+}
 .x-board h3 {
     font-weight: bold;
     margin-bottom: 0px;
@@ -583,9 +865,8 @@ height: 70%;
 .x-board table td span {
     font-weight: bold;
 }
-
-.x-board .nextPrayer {
-    color: #fff !important;
+.quranVerse {
+    color: #FFF;
 }
 .x-board span.nextPrayer {
     display: inline-block;
@@ -633,19 +914,17 @@ height: 70%;
 .x-board .timeLeft {
     font-size: 0.8em;
 }
-.x-board .timeLeftCountDown {
-    display: inline;
-}
-
 .x-board .blink{
     animation: blink 1s infinite;
     font-weight: bold;
     font-size: 4vh;
     line-height: 1.2;
+    will-change: opacity;
 }
 .x-board .blink-vertical{
     animation: blink 1s infinite;
     font-weight: bold;
+    will-change: opacity;
 }
 
 .x-board .blink-vertical a{
@@ -659,17 +938,24 @@ height: 70%;
 .x-board div.sehri  {
     float: left;
     padding: 0px 30px 0px 30px;
-    font-size: 3vh;
+    font-size: 4vh;
     background: red;
+    color: #def;
     font-weight: 800;
 }
 
 .x-board div.iftar  {
     padding: 0px 30px 0px 30px;
-    font-size: 3vh;
+    font-size: 4vh;
     background: red;
+    color: #def;
+
     font-weight: 800;
     text-align: right;
+}
+
+.x-board div.sehri-vertical, .x-board div.iftar-vertical  {
+    font-size: 2vh;
 }
 
 div.jamahChanges-horizontal span{
@@ -683,7 +969,7 @@ div.jamahChanges-vertical span{
     padding-bottom: 10px;
 }
 
-h3.scrolling-vertical > marquee > div > span {
+div.scrolling-vertical > marquee > div > span {
     font-size: 3vh;
     word-spacing: 10px;
     padding-bottom: 10px;
@@ -691,8 +977,7 @@ h3.scrolling-vertical > marquee > div > span {
 
 .x-time-change{
     word-spacing: 10px;
-    background: #565656;
-    color: #ffffff;
+
     padding-left: 10px;
     padding-right: 10px;
 }
@@ -771,6 +1056,7 @@ inspired from https://codepen.io/Rowno/pen/Afykb
 .carousel-fade .carousel-inner .item {
     opacity: 0;
     transition-property: opacity;
+    will-change: opacity;
 }
 
 .carousel-fade .carousel-inner .active {
@@ -851,18 +1137,17 @@ ul.clock {
 
 ul.clock li {
     display: inline;
-    font-family: 'BebasNeueRegular', Arial, Helvetica, sans-serif;
     text-shadow: 0 0 5px #00c6ff;
+    /* font-family: "DSDIGI", sans-serif; */
 }
-
 ul.clock li#sec {
-    font-size: 20px !important;
+    font-size: 50%;
 }
-
 #point {
     position: relative;
     -moz-animation: mymove 1s ease infinite;
     -webkit-animation: mymove 1s ease infinite;
+    will-change: opacity;
 }
 
 /* Simple Animation */
@@ -912,791 +1197,7 @@ p.adhan-copy{
     text-align: center;
 }
 
-/*
-##########################
-x-board-modern start 
-##########################
-*/
-
-/* CLOCK START */
-.x-board-modern .clock {
-    margin: 0 auto;
-    color: #000;
-}
-
-.x-board-modern ul.clock {
-    margin: 0 auto;
-    padding: 0px;
-    list-style: none;
-    border: none;
-    word-spacing: -10px;
-}
-
-.x-board-modern ul.clock li {
-    display: inline;
-    font-family: 'BebasNeueRegular', Arial, Helvetica, sans-serif;
-    text-shadow: 0 0 5px #00c6ff;
-}
-
-.x-board-modern ul.clock li#sec {
-    font-size: 20px !important;
-}
-/* CLOCK END */
-
-.x-board-modern .align-middle-next-prayer {
-    position: relative;
-    top: 50%;
-}
-
-.x-board-modern .container-fluid{
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-}
-.x-board-modern #top-section {
-    width: 100%;
-    background-color: #fff !important;
-}
-.x-board-modern #top-section .row{
-    margin-right: 0 !important;
-}
-.x-board-modern .mosque-name{
-    padding-top: 15px;
-    height: 20px;
-}
-.x-board-modern .mosque-name h2{
-     font-family: 'Merriweather', serif ;
-     color: rgb(20,74,67);
-     font-size: 50px;
-     font-weight: 800;
-     letter-spacing: 7px;
-     display: inline;
-}
-.x-board-modern .logo img{
-    height: 110px;
-    padding-left: 50px;
-    padding-top: 0;
-    padding-bottom: 10px;
-}
-.x-board-modern .time{
-    padding-right: 20px;
-    padding-top: 10px;
-    text-align: right;
-}
-.x-board-modern .time h3{
-    font-family: 'Merriweather', serif;
-    font-size: 55px;
-    font-weight: 800;
-    color: rgb(20,74,67);
-    display: inline;
-}
-.x-board-modern .date-english-arabic{
-    background-color: rgb(20,74,67);
-}
-.x-board-modern .date-english-arabic p{
-    font-family: 'Merriweather', serif;
-    font-size: 30px;
-    color: #fff;
-    margin-bottom: 0;
-    letter-spacing: 3px;
-}
-.x-board-modern .english-date p{
-    padding-left: 45px;
-}
-
-.x-board-modern #banner-section{
-    height: 425px;
-    background-color: #fff !important;
-    text-align: center;
-}
-.x-board-modern #banner-section img{
-    width: 2000px;
-    height: 425px;
-}
-.x-board-modern #banner-section .prayer-time{
-    font-size: 30px;
-    font-family: 'Merriweather', serif;
-}
-.x-board-modern #banner-section .time-metrics{
-    font-size: 60px;
-    color: rgb(20,74,67);
-    font-weight: bolder;
-    font-family: 'Merriweather', serif;
-}
-.x-board-modern #time-table-section{
-    background-color: rgb(20,74,67);
-    padding-top: 15px;
-    height: 340px;
-}
-.x-board-modern #time-table-section .row{
-    width: 100%;
-    padding-left: 10px;
-    margin: 0;
-
-}
-.x-board-modern .icon{
-    font-size: 30px;
-    color: yellow;
-}
-.x-board-modern #time-table-section h4{
-    font-size: 40px;
-    color: #e2e2e2;
+h2.eict-donation a{
+    color: red;
     font-weight: 700;
-    font-family: 'Lato', sans-serif;
-    letter-spacing: 3px;
-    margin-top: 7px;
-}
-.x-board-modern .prayer-start p{
-    margin-top: 14px;
-    margin-bottom: 0;
-    font-size: 54px;
-    color: #e2e2e2;
-    font-weight: 900;
-    font-family: 'Lato', sans-serif;
-    letter-spacing: 6px;
-    opacity: 0.6;
-}
-.x-board-modern .prayer-jamaat p{ 
-    font-size: 54px;
-    font-family: 'Lato',sans-serif;
-    color: #e2e2e2;
-    font-weight: 900;
-    letter-spacing: 6px;
-}
-.x-board-modern .sunrise p , .x-board-modern .jummah-prayer p{
-    margin-top: 15px;
-}
-
-.x-board-modern .fajr-prayer ,.x-board-modern .sunrise, .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer, .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-    height: 250px;
-    border-right: 1px solid #3e605c;
-}
-.x-board-modern #time-table-section .col-md-2{
-    flex: 1 0 0%;
-    max-width: 15.666667%;
-}
-
-
-
-
-
-
-@media(max-width: 1349px){
-    .x-board-modern .mosque-name h2{
-        font-size: 46px;
-        letter-spacing: 6px;
-    }
-    .x-board-modern .time h3{
-        font-size: 52px;
-
-    }
-}
-
-@media (max-width: 1298px) {
-    .x-board-modern .mosque-name h2{
-        letter-spacing: 5px;
-        font-size: 44px;
-    }
-    .x-board-modern .time{
-        padding-right: 15px;
-    }
-    .x-board-modern .time h3{
-        font-size: 48px;
-    }
-    .x-board-modern .logo img{
-        height: 105px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 28px;
-    }
-    .x-board-modern #banner-section{
-        height: 370px;
-    }
-    .x-board-modern #banner-section img{
-        height: 370px;
-    }
-    .x-board-modern .icon{
-        font-size: 25px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 34px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 49px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 49px;
-    }
-}
-
-@media (max-width: 1170px){
-    .x-board-modern .mosque-name h2{
-        font-size: 41px;
-    }
-    .x-board-modern .time h3{
-        font-size: 44px;
-    }
-    .x-board-modern .logo img{
-        height: 102px;
-        padding-left: 60px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 25px;
-    }
-    .x-board-modern #banner-section{
-        height: 345px;
-    }
-    .x-board-modern #banner-section img{
-        height: 345px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 25px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 50px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 23px;
-    }
-    .x-board-modern #time-table-section{
-        height: 270px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 30px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 40px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 40px;
-    }
-    .x-board-modern .fajr-prayer ,.x-board-modern .sunrise, .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer, .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        height: 220px;
-        border-right: 1px solid #3e605c;
-    }
-}
-@media(max-width: 1079px){
-    .x-board-modern .mosque-name h2{
-        letter-spacing: 4px;
-        font-size: 38px;
-    }
-    .x-board-modern .time h3{
-        font-size: 41px;
-    }
-    .x-board-modern .logo img{
-        height: 99px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 22px;
-    }
-}
-
-@media (max-width: 1048px){
-    .x-board-modern .mosque-name h2{
-        letter-spacing: 4px;
-        font-size: 35px;
-    }
-    .x-board-modern .time h3{
-        font-size: 38px;
-    }
-    .x-board-modern .logo img{
-        height: 97px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 22px;
-    }
-    .x-board-modern #banner-section{
-        height: 325px;
-    }
-    .x-board-modern #banner-section img{
-        height: 325px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 20px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 45px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 22px;
-    }
-    .x-board-modern #time-table-section{
-        height: 260px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 27px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 35px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 35px;
-    }
-    
-}
-
-@media (max-width: 972px){
-    .x-board-modern .mosque-name h2{
-        letter-spacing: 3px;
-        font-size: 33px;
-    }
-    .x-board-modern .time h3{
-        font-size: 36px;
-    }
-    .x-board-modern .logo img{
-        height: 95px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 20px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern #banner-section{
-        height: 305px;
-    }
-    .x-board-modern #banner-section img{
-        height: 305px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 17px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 42px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 22px;
-    }
-    .x-board-modern #time-table-section{
-        height: 245px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 25px;
-        letter-spacing: 1px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 32px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 32px;
-    }
-    .x-board-modern .fajr-prayer ,.x-board-modern .sunrise, .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer, .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        height: 200px;
-        border-right: 1px solid #3e605c;
-    }
-   
-}
-
-@media (max-width: 906px){
-    .x-board-modern .time h3{
-        font-size: 34px;
-    }
-    .x-board-modern .logo img{
-        height: 89px;
-        padding-left: 35px;
-    }
-    .x-board-modern #banner-section{
-        height: 295px;
-    }
-    .x-board-modern #banner-section img{
-        height: 295px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 15px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 40px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 20px;
-    }
-    .x-board-modern #time-table-section{
-        height: 240px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 22px;
-        letter-spacing: 0px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 30px;
-        letter-spacing: 3px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 30px;
-        letter-spacing: 3px;
-    }
-   
-}
-@media(max-width: 880px){
-    .x-board-modern .mosque-name h2{
-        letter-spacing: 3px;
-        font-size: 29px;
-    }
-    .x-board-modern .time{
-        padding-top: 15px;
-    }
-    .x-board-modern .time h3{
-        font-size: 32px;
-    }
-    .x-board-modern .logo img{
-        height: 89px;
-        padding-left: 35px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 18px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 13px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 37px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-}
-
-@media (max-width: 787px){
-    .x-board-modern .mosque-name h2{
-        letter-spacing: 2px;
-        font-size: 29px;
-    }
-    .x-board-modern .time{
-        padding-top: 20px;
-    }
-    .x-board-modern .time h3{
-        font-size: 30px;
-    }
-    .x-board-modern .logo img{
-        height: 83px;
-        padding-left: 40px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 16px;
-    }
-    .x-board-modern #banner-section{
-        height: 285px;
-    }
-    .x-board-modern #banner-section img{
-        height: 285px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 10px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 35px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 17px;
-    }
-    .x-board-modern #time-table-section{
-        height: 210px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 19px;
-        letter-spacing: 0px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 26px;
-        letter-spacing: 3px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 26px;
-        letter-spacing: 3px;
-    }
-    .x-board-modern .fajr-prayer ,.x-board-modern .sunrise, .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer, .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        height: 160px;
-        border-right: 1px solid #3e605c;
-    }
-}
-@media(max-width: 765px){
-    .x-board-modern .time {
-        padding-right: 5px;
-    }
-    .x-board-modern .time h3{
-        font-size: 29px;
-    }
-}
-
-@media (max-width: 718px){
-    .x-board-modern .mosque-name{
-        height: 80px;
-    } 
-    .x-board-modern .mosque-name h2{
-        font-size: 27px;
-        letter-spacing: 4px;
-    }
-    .x-board-modern .logo img{
-        height: 90px;
-        padding-left: 35px;
-    }
-    .x-board-modern .time{
-        text-align: center;
-        padding-top: 0;
-    }
-    .x-board-modern .time h3{
-        font-size: 50px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 14px;
-    }
-    .x-board-modern #time-table-section .row{
-        padding-top: 0;
-    }
-    .x-board-modern #time-table-section .pt-4{
-        padding-top: 1rem !important;
-    }
-    .x-board-modern #time-table-section .col-md-2{
-        flex: 0 0 100%;
-        max-width: 100.666667%;
-    }
-    .x-board-modern #time-table-section .col-sm-6{
-        flex: 0 0 50%;
-        max-width: 50%;
-    }
-    .x-board-modern #time-table-section{
-        height: 900px;
-    }
-    .x-board-modern #time-table-section .row{
-        padding-left: 0;
-    }
-    .x-board-modern .fajr-prayer , .x-board-modern .sunrise, .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer, .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        border-right: 0;
-    }
-    .x-board-modern #banner-section{
-        height: 200px;
-    }
-    .x-board-modern #banner-section img{
-        height: 200px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 10px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 35px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 25px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 30px;
-        letter-spacing: 3px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 35px;
-        letter-spacing: 3px;
-        margin-top: 10px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 35px;
-        letter-spacing: 3px;
-    }
-    .x-board-modern .fajr-prayer , .x-board-modern .sunrise{
-        height: 200px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer{
-        height: 220px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        height: 220px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .zuhr-prayer , .x-board-modern .asr-prayer , .x-board-modern .maghrib-prayer , .x-board-modern .isha-prayer , .x-board-modern .jummah-prayer{
-        padding-top: 20px;
-    }
-    .x-board-modern .fajr-prayer , .x-board-modern .zuhr-prayer , .x-board-modern .maghrib-prayer{
-        border-right: 1px solid #3e605c;
-    }
-}
-
-@media (max-width: 609px){
-    .x-board-modern .time h3{
-        font-size: 47px;
-    }
-    .x-board-modern .mosque-name h2{
-        font-size: 27px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 12px;
-    }
-  
-}
-
-@media (max-width: 550px){
-    .x-board-modern .mosque-name h2{
-        font-size: 23px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .logo img{
-        height: 75px;
-        padding-left: 25px;
-    }
-    .x-board-modern .time h3{
-        font-size: 40px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 10px;
-    }
-    .x-board-modern #time-table-section .row{
-        padding-top: 0;
-    }
-    .x-board-modern #time-table-section{
-        height: 770px;
-    }
-    .x-board-modern #banner-section{
-        height: 190px;
-    } 
-    .x-board-modern #banner-section img{
-        height: 190px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 10px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 30px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 15px;
-    }
-    .x-board-modern #time-table-section{
-        height: 750px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 20px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 22px;
-        letter-spacing: 2px;
-        margin-top: 10px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 22px;
-        letter-spacing: 2px;
-    }
-    .x-board-modern .fajr-prayer , .x-board-modern .sunrise{
-        height: 150px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer{
-        height: 170px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        height: 170px;
-        border-bottom: 1px solid #3e605c;
-    }
-}
-
-@media (max-width: 488px){
-    .x-board-modern .mosque-name{
-        height: 70px;
-    }
-    .x-board-modern .mosque-name h2{
-        font-size: 21px;
-        letter-spacing: 1px;
-    }
-    .x-board-modern .logo img{
-        height: 60px;
-        padding-left: 20px;
-    }
-    .x-board-modern .time h3{
-        font-size: 35px;
-    }
-    .x-board-modern .date-english-arabic p{
-        font-size: 7px;
-    }
-    .x-board-modern #time-table-section .row{
-        padding-top: 0;
-    }
-    .x-board-modern #time-table-section{
-        height: 600px;
-    } 
-    .x-board-modern #time-table-section h4{
-        margin-top: 0;
-    }
-    .x-board-modern #banner-section{
-        height: 130px;
-    }
-    .x-board-modern #banner-section img{
-        height: 130px;
-    }
-    .x-board-modern #banner-section .prayer-time{
-        font-size: 7px;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern #banner-section .time-metrics{
-        font-size: 20px;
-        color: rgb(20,74,67);
-        font-weight: bolder;
-        font-family: 'Merriweather', serif;
-    }
-    .x-board-modern .icon{
-        font-size: 16px;
-    }
-    .x-board-modern #time-table-section h4{
-        font-size: 19px;
-        letter-spacing: 1px;
-    }
-    .x-board-modern .prayer-start p{
-        font-size: 22px;
-        letter-spacing: 2px;
-        margin: 0px;
-    }
-    .x-board-modern .prayer-jamaat p{
-        font-size: 22px;
-        letter-spacing: 1px;
-        margin-top: 0;
-        margin-bottom: 5px;
-    }
-    .x-board-modern .zuhr-prayer , .x-board-modern .asr-prayer , .x-board-modern .maghrib-prayer , .x-board-modern .isha-prayer{
-        padding-top: 10px;
-    }
-    .x-board-modern .jummah-prayer{
-        padding-top: 10px;
-    }
-    .x-board-modern .fajr-prayer , .x-board-modern .sunrise{
-        height: 130px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .zuhr-prayer, .x-board-modern .asr-prayer{
-        height: 150px;
-        border-bottom: 1px solid #3e605c;
-    }
-    .x-board-modern .maghrib-prayer, .x-board-modern .isha-prayer{
-        height: 150px;
-        border-bottom: 1px solid #3e605c;
-    }
 }

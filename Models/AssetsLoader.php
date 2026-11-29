@@ -27,12 +27,17 @@
         {
             $path = plugin_dir_url( __FILE__ ); // I am in Models
 
-            wp_enqueue_script( 'dpt',$path. '../Assets/js/dpt.js', array( 'jquery' ), DPT_PLUGIN_VERSION, true );
+            wp_enqueue_script( 'dpt',$path. '../Assets/js/dpt.js', array( 'jquery' ),
+                DPT_PLUGIN_VERSION . '-' . filemtime(__DIR__ . '/../Assets/js/dpt.js'), true );
         
             $protocol = isset( $_SERVER['HTTPS'] ) ? 'https://' : 'http://';
             $params = array(
                 'ajaxurl' => admin_url( 'admin-ajax.php', $protocol ),
+                'fajrAdhanUrl' => get_option('fajrAdhanUrl') ?? plugins_url( '../Assets/sounds/fajr.mp3', __FILE__ ),
+                'otherAdhanUrl' =>get_option('otherAdhanUrl') ?? plugins_url( '../Assets/sounds/adhan.mp3', __FILE__ ),
+                'beep' => plugins_url( '../Assets/sounds/beep.mp3', __FILE__ ),
             );
+            
         
             wp_enqueue_script( 'dpt_popper_js', plugins_url( '../Assets/js/popper.min-1.12.9.js', __FILE__ ), array( 'jquery' ), DPT_PLUGIN_VERSION);
             wp_enqueue_script("jquery-ui-tabs");
@@ -48,7 +53,8 @@
         }
     
         private function add_stylesheet() {
-            wp_register_style( 'timetable-style', plugins_url('../Assets/css/styles.css', __FILE__), array(), DPT_PLUGIN_VERSION );
+            wp_register_style( 'timetable-style', plugins_url('../Assets/css/styles.css', __FILE__), array(),
+                DPT_PLUGIN_VERSION . '-' . filemtime(__DIR__ . '/../Assets/css/styles.css') );
             wp_enqueue_style( 'timetable-style' );
             
             wp_register_style( 'verge-style', plugins_url('../Assets/css/vergestyles.css', __FILE__), array(),  DPT_PLUGIN_VERSION );

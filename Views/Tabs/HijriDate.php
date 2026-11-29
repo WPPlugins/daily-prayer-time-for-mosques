@@ -7,7 +7,7 @@ $hijri = new HijriDate();
 
 <div class="container-fluid">
     <div class="row">
-        <div class="col-sm-6 col-xs-12">
+        <div class="col-sm-6 col-xs-6">
             <form name="hijriSettings" method="post">
             <?php echo wp_nonce_field( 'hijriSettings'); ?>
                 <table class="table">
@@ -41,8 +41,8 @@ $hijri = new HijriDate();
                     </tr>
                     <?php if (get_option("ramadan_chbox") === 'isRamadan'): ?>
                         <tr>
-                            <td class="active-slider" style="width: 300px;">Screen Timeout during Taraweeh</td>
-                            <td><input style="width: 50px;" type="text" class="jumuah" name="taraweehDim" size="10" value='<?php echo  get_option("taraweehDim") ?>'></td>
+                            <td>Screen Timeout during Taraweeh</td>
+                            <td><input style="width: 50px;" type="text" class="jumuah" name="taraweehDim" size="10" value='<?php echo  get_option("taraweehDim") ?>'> mins</td>
                         </tr> 
                         <tr>
                             <td>Imsaq threshold:</td>

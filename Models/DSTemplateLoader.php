@@ -37,7 +37,9 @@ class DSTemplateLoader
         add_filter( 'template_include', array( $this, 'view_project_template' ) );
 
         $this->templates = 
-            array( '../Views/DSTemplate.php' => 'Digital Screen Prayer Time', );
+            array( 
+                '../Views/DSTemplate.php' => 'Digital Screen Prayer Time'
+            );
     }
 
 
@@ -62,7 +64,7 @@ class DSTemplateLoader
         add_filter( 'theme_page_templates', function( $page_templates ) use ( $templates ) {
             return $templates;
         });
-
+        
         return $atts;
 
     }
@@ -82,13 +84,16 @@ class DSTemplateLoader
             return $template;
         }
 
-        $file = plugin_dir_path( __FILE__ ) . get_post_meta( $post->ID, '_wp_page_template', true );
-
-        if ( file_exists( $file ) ) {
-            return $file;
-        } else {
-            echo esc_attr( $file );
+        if (isset($post->ID)) {
+            $file = plugin_dir_path( __FILE__ ) . get_post_meta( $post->ID, '_wp_page_template', true );
+            if ( file_exists( $file ) ) {
+                return $file;
+            } else {
+                echo esc_attr( $file );
+            }
+    
         }
+
 
         return $template;
 
